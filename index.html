@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>NovaTrade</title>
+<meta name="theme-color" content="#090c14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NovaTrade">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Cdefs%3E%3ClinearGradient id=%27a%27 x1=%273%27 y1=%271%27 x2=%2737%27 y2=%2739%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop stop-color=%27%238b7bff%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%234f8cff%27/%3E%3Cstop offset=%271%27 stop-color=%27%2322d3ee%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%271%27 y=%271%27 width=%2738%27 height=%2738%27 rx=%2711.5%27 fill=%27url(%23a)%27/%3E%3Cpath d=%27M11 29V11l16 18V11%27 stroke=%27white%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 fill=%27none%27/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#090c14;--panel:#111726;--panel2:#161d31;--line:#212b47;--text:#e8ecf8;--muted:#7d89aa;
+  --up:#1ed08a;--down:#ff4b6b;--accent:#6d5efc;--accent2:#22d3ee;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+input{-webkit-user-select:text;user-select:text}
+#chart{touch-action:none}
+body{
+  overscroll-behavior:none;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);
+  background:
+    radial-gradient(900px 500px at 85% -10%,rgba(109,94,252,.18),transparent 60%),
+    radial-gradient(700px 400px at -10% 110%,rgba(34,211,238,.10),transparent 60%),
+    var(--bg);
+  overflow:hidden;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font:inherit;color:inherit}
+.muted{color:var(--muted)}
+.up{color:var(--up)} .down{color:var(--down)}
+
+.app{display:grid;height:100vh;grid-template-columns:250px 1fr;grid-template-rows:64px 1fr 104px 26px;
+  grid-template-areas:"top top" "side main" "dock dock" "foot foot"}
+.top{grid-area:top;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--line);
+  background:rgba(17,23,38,.8);backdrop-filter:blur(8px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.3px}
+.logo .mark{width:38px;height:38px;filter:drop-shadow(0 6px 14px rgba(79,140,255,.45));transition:transform .3s}
+.logo:hover .mark{transform:rotate(-6deg) scale(1.06)}
+.wm{font-size:21px;font-weight:800;letter-spacing:-.4px;color:#fff;line-height:1}
+.wm em{font-style:normal;background:linear-gradient(90deg,#8b7bff,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:1px}
+.spacer{flex:1}
+.clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.bal{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:12px;padding:7px 14px}
+.bal small{display:block;color:var(--muted);font-size:11px}
+.bal b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn-ghost{padding:8px 12px;border-radius:10px;border:1px solid var(--line);color:var(--muted);font-size:12px;transition:.2s;white-space:nowrap}
+.btn-ghost:hover{color:var(--text);border-color:var(--accent)}
+.user{display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#8b7bff,#22d3ee);display:grid;place-items:center;
+  font-weight:800;color:#fff;overflow:hidden;flex:none;border:2px solid rgba(255,255,255,.15)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.un{line-height:1.25;min-width:0;max-width:150px}
+.un b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.un small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.side{grid-area:side;padding:14px;border-right:1px solid var(--line);overflow:auto;background:rgba(17,23,38,.5)}
+.side h3,.p-title{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:2px 4px 10px;font-weight:700}
+.assets{display:flex;flex-direction:column;gap:6px}
+.asset{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;
+  border:1px solid transparent;text-align:left;transition:.15s;width:100%}
+.asset:hover{background:var(--panel2)}
+.asset.active{background:linear-gradient(135deg,rgba(109,94,252,.22),rgba(34,211,238,.08));border-color:rgba(109,94,252,.5)}
+.asset .n{font-weight:700;font-size:14px}
+.asset .t{font-size:11px;color:var(--muted)}
+.asset .r{text-align:right;font-variant-numeric:tabular-nums}
+.asset .pr{font-size:13px;font-weight:600}
+.asset .ch{font-size:11px}
+
+.main{grid-area:main;display:flex;flex-direction:column;min-width:0;min-height:0;padding:14px;gap:14px}
+.chartbox{position:relative;flex:1;min-height:260px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.toolbar{position:absolute;left:14px;right:14px;top:10px;display:flex;align-items:center;gap:10px;z-index:2;pointer-events:none}
+.toolbar>*{pointer-events:auto}
+.ttl b{font-size:18px}
+.ttl span{color:var(--muted);font-size:12px;margin-left:8px}
+.seg{display:flex;gap:4px;background:rgba(9,12,20,.7);padding:3px;border-radius:10px;border:1px solid var(--line)}
+.seg button{padding:5px 10px;border-radius:8px;font-size:12px;color:var(--muted);transition:.15s}
+.seg button.on{background:var(--accent);color:#fff}
+.seg button:hover:not(.on){color:var(--text)}
+.zoom button{min-width:30px;font-size:15px;line-height:1}
+.zoom button:disabled{color:var(--text);cursor:default;min-width:38px;font-size:12px;font-variant-numeric:tabular-nums}
+#chart{width:100%;height:100%;display:block}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.bottom{height:215px;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;align-items:center;gap:6px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{padding:8px 14px;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--text);border-color:var(--accent)}
+.stats{margin-left:auto;display:flex;gap:16px;font-size:12px;color:var(--muted);padding-bottom:8px}
+.stats b{color:var(--text)}
+.list{flex:1;overflow:auto;padding:8px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.empty{margin:auto;color:var(--muted);font-size:13px;text-align:center;white-space:pre-line}
+.trade-row{position:relative;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;
+  padding:9px 12px;background:var(--panel2);border-radius:10px;font-size:13px;overflow:hidden}
+.trade-row .l{display:flex;align-items:center;gap:10px;min-width:0}
+.trade-row .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;font-size:11px;font-weight:800;flex:none}
+.tag.up{background:rgba(30,208,138,.15)} .tag.down{background:rgba(255,75,107,.15)}
+.bar{grid-column:1/-1;height:3px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:100%}
+
+.amt{display:grid;grid-template-columns:44px 1fr 44px;gap:8px}
+.amt button{background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-size:20px;transition:.15s}
+.amt button:hover{border-color:var(--accent)}
+.amt input{background:var(--bg);border:1px solid var(--line);border-radius:10px;text-align:center;font-size:18px;
+  font-weight:700;padding:10px;outline:none;min-width:0;width:100%}
+.amt input:focus{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{flex:1;min-width:48px;padding:8px 6px;font-size:12px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);transition:.15s;white-space:nowrap}
+.chips button:hover{color:var(--text)}
+.chips button.on{border-color:var(--accent);color:#fff;background:rgba(109,94,252,.2)}
+.pair{display:flex;justify-content:space-between;align-items:center}
+.pair b{font-size:18px}
+.pay{background:rgba(30,208,138,.14);color:var(--up);font-weight:800;padding:4px 10px;border-radius:99px;font-size:13px}
+.go{height:62px;border-radius:14px;font-weight:800;font-size:17px;letter-spacing:.5px;color:#04130c;transition:.2s;
+  display:flex;align-items:center;justify-content:center;gap:10px}
+.go.u{background:linear-gradient(135deg,#27e39b,#16b574);box-shadow:0 8px 24px -10px rgba(30,208,138,.7)}
+.go.d{background:linear-gradient(135deg,#ff6a85,#e63a5b);color:#1a0309;box-shadow:0 8px 24px -10px rgba(255,75,107,.7)}
+.go:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.go:active{transform:translateY(0)}
+
+.cdur{display:grid;grid-template-columns:1fr auto 1fr auto auto;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.cdur input{background:var(--bg);border:1px solid var(--line);border-radius:9px;text-align:center;padding:8px 4px;outline:none;width:100%;min-width:0;font-weight:700}
+.cdur input:focus{border-color:var(--accent)}
+.cdur button{padding:8px 12px;border-radius:9px;background:rgba(109,94,252,.22);border:1px solid rgba(109,94,252,.5);font-size:12px;font-weight:700}
+.cdur button:hover{background:rgba(109,94,252,.4)}
+
+.dock{grid-area:dock;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:0 20px;
+  border-top:1px solid var(--line);background:rgba(17,23,38,.94);backdrop-filter:blur(8px);position:relative;z-index:20}
+.bl{display:flex;align-items:center;gap:16px;min-width:0}
+.bm{display:flex;flex-direction:column;align-items:center;gap:7px}
+.br{display:flex;justify-content:flex-end;gap:12px}
+.timewrap{position:relative}
+.timebtn{display:flex;align-items:center;gap:11px;padding:11px 16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);transition:.2s;text-align:left;min-width:150px}
+.timebtn:hover,.timebtn.open{border-color:var(--accent);background:rgba(109,94,252,.14)}
+.timebtn svg{width:24px;height:24px;color:var(--accent2);flex:none}
+.timebtn small{display:block;font-size:11px;color:var(--muted)}
+.timebtn b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pop{display:none;position:absolute;left:0;bottom:calc(100% + 14px);width:310px;padding:14px;border-radius:16px;
+  background:var(--panel2);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.55);z-index:40}
+.pop.open{display:block;animation:in .18s ease}
+.pop .p-title{margin:0 0 10px}
+.pop .chips{margin-bottom:10px}
+.pop .chips button{flex:1 1 40%;padding:10px 6px;font-size:13px}
+.pop .note{font-size:11px;color:var(--muted);margin-top:8px}
+.pinfo{min-width:0}
+.pinfo .pair{gap:10px;justify-content:flex-start}
+.pinfo .pair b{font-size:16px}
+.pinfo .pl{font-size:12px;color:var(--muted);margin-top:4px;white-space:nowrap}
+.bm .amt{width:290px;grid-template-columns:42px 1fr 42px}
+.bm .amt button{height:42px}
+.bm .amt input{padding:8px;font-size:18px}
+.bm .chips{flex-wrap:nowrap;gap:5px;width:290px}
+.bm .chips button{padding:4px 2px;font-size:11px;min-width:0}
+.dock .go{height:64px;min-width:160px;padding:0 24px}
+.foot{grid-area:foot;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);
+  border-top:1px solid var(--line);background:rgba(9,12,20,.8);padding:0 12px;text-align:center}
+
+#toasts{position:fixed;right:18px;top:78px;display:flex;flex-direction:column;gap:8px;z-index:200}
+.toast{min-width:230px;max-width:320px;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);
+  border-left:4px solid var(--accent);box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:13px;animation:in .25s ease}
+.toast.win{border-left-color:var(--up)} .toast.lose{border-left-color:var(--down)}
+.toast b{display:block;margin-bottom:2px}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- auth / onboarding ---------- */
+.auth{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;overflow:auto;
+  background:rgba(6,8,15,.74);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.acard{position:relative;width:min(470px,100%);margin:auto;background:linear-gradient(180deg,rgba(22,29,49,.98),rgba(13,18,32,.98));
+  border:1px solid var(--line);border-radius:22px;padding:30px 28px 24px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.alang{position:absolute;right:16px;top:16px}
+.alogo{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.alogo .mark{width:42px;height:42px;filter:drop-shadow(0 6px 14px rgba(79,140,255,.45))}
+.acard h2{font-size:22px;margin-bottom:6px;letter-spacing:-.3px}
+.acard .sub{color:var(--muted);font-size:13px;line-height:1.55;margin-bottom:18px}
+.acard label{display:block;font-size:12px;color:var(--muted);margin:16px 0 8px;font-weight:600;letter-spacing:.3px}
+#gBtn{display:flex;justify-content:center;min-height:44px;margin:6px 0 4px}
+.warn{background:rgba(255,184,77,.08);border:1px solid rgba(255,184,77,.35);border-radius:12px;padding:12px;margin:10px 0 12px;font-size:12px;line-height:1.55;color:#e9d3a8}
+.warn .tagwarn{display:inline-block;font-size:10px;font-weight:800;letter-spacing:1px;padding:2px 8px;border-radius:99px;background:rgba(255,184,77,.2);color:#ffcf85;margin-bottom:6px}
+.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:15px;outline:none}
+.field:focus{border-color:var(--accent)}
+.primary{width:100%;margin-top:14px;padding:14px;border-radius:13px;font-weight:800;font-size:15px;color:#fff;
+  background:linear-gradient(135deg,#7c6cff,#3b82f6 60%,#22b8d6);box-shadow:0 10px 28px -10px rgba(109,94,252,.8);transition:.2s}
+.primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.link{display:block;margin:14px auto 0;color:var(--muted);font-size:12px;text-decoration:underline}
+.link:hover{color:var(--text)}
+.err{color:#ff7a92;font-size:12px;min-height:16px;margin-top:10px;line-height:1.4}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.who .av{width:48px;height:48px;font-size:18px}
+.who h2{margin:0}
+.who .sub{margin:2px 0 0}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.opts.cur{grid-template-columns:repeat(3,1fr)}
+.opts button{padding:11px 12px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;text-align:left;transition:.15s;line-height:1.3}
+.opts button:hover{border-color:rgba(109,94,252,.6)}
+.opts button.on{border-color:var(--accent);background:rgba(109,94,252,.2);box-shadow:0 0 0 1px var(--accent) inset}
+.opts button b{display:block;font-size:15px}
+.opts button small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opts.cur b{font-size:17px}
+#balChips{margin-top:8px}
+.hint{color:var(--muted);font-size:11px;margin-top:8px}
+.acard .gsub{font-size:11px;color:var(--muted);text-align:center;margin-top:12px}
+
+@media (max-width:1050px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100vh;grid-template-columns:1fr;grid-template-rows:auto auto auto auto auto;
+    grid-template-areas:"top" "side" "main" "dock" "foot"}
+  .side{border-right:0;border-bottom:1px solid var(--line);padding:10px}
+  .side h3{display:none}
+  .assets{flex-direction:row;overflow-x:auto}
+  .asset{min-width:160px}
+  .chartbox{flex:none;height:430px}
+  .bottom{height:260px}
+  .clock,.un{display:none}
+  .top{padding:0 12px;gap:8px;height:64px}
+  #resetBtn{display:none}
+  .bal b{font-size:15px}
+  .dock{padding-bottom:calc(10px + env(safe-area-inset-bottom));position:sticky;bottom:0;grid-template-columns:auto 1fr;grid-template-areas:"bl bm" "br br";padding:10px 12px;gap:10px}
+  .bl{grid-area:bl}.bm{grid-area:bm;align-items:stretch}.br{grid-area:br}
+  .pinfo{display:none}
+  .timebtn{min-width:0;padding:9px 12px}
+  .bm .amt,.bm .chips{width:100%}
+  .dock .go{flex:1;min-width:0;height:54px}
+  .pop{width:min(310px,calc(100vw - 24px))}
+  #chSub{display:none}
+  .toolbar{flex-wrap:wrap;row-gap:6px;left:10px;right:10px}
+  #toasts{right:10px;left:10px;top:70px;align-items:flex-end}
+  .acard{padding:26px 20px 20px}
+  .opts.cur{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lg1" x1="3" y1="1" x2="37" y2="39" gradientUnits="userSpaceOnUse"><stop stop-color="#8b7bff"/><stop offset=".5" stop-color="#4f8cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+    <linearGradient id="lg2" x1="0" y1="10" x2="0" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#bfe6ff"/></linearGradient>
+    <radialGradient id="lg3" cx="0" cy="0" r="1" gradientTransform="translate(14 8) rotate(50) scale(34)" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <symbol id="nvlogo" viewBox="0 0 40 40" fill="none">
+      <rect x="1" y="1" width="38" height="38" rx="11.5" fill="url(#lg1)"/>
+      <rect x="1" y="1" width="38" height="38" rx="11.5" fill="url(#lg3)"/>
+      <rect x="1.6" y="1.6" width="36.8" height="36.8" rx="10.9" stroke="#fff" stroke-opacity=".28" stroke-width="1.2"/>
+      <path d="M11 29V11l16 18V11" stroke="#0b1030" stroke-opacity=".25" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.2)"/>
+      <path d="M11 29V11l16 18V11" stroke="url(#lg2)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M32.5 3.5l1.5 3.8 3.8 1.5-3.8 1.5-1.5 3.8-1.5-3.8-3.8-1.5 3.8-1.5z" fill="#fff"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="top">
+    <div class="logo">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><use href="#nvlogo"/></svg>
+      <span class="wm">Nova<em>Trade</em></span>
+    </div>
+    <div class="spacer"></div>
+    <div class="clock" id="clock"></div>
+    <button class="btn-ghost" id="resetBtn" data-i18n="reset">Reset saldo</button>
+    <div class="bal"><div><small data-i18n="balance">Saldo akun</small><b id="balance">–</b></div></div>
+    <div class="user" id="userBox" hidden>
+      <div class="av" id="uAv"></div>
+      <div class="un"><b id="uName"></b><small id="uMail"></small></div>
+      <button class="btn-ghost" id="sndBtn" aria-label="Sound">🔊</button>
+      <button class="btn-ghost" id="langBtn" title="Language">ID</button>
+      <button class="btn-ghost" id="logoutBtn" data-i18n="logout">Keluar</button>
+    </div>
+  </header>
+
+  <aside class="side">
+    <h3 data-i18n="assets">Aset</h3>
+    <div class="assets" id="assets"></div>
+  </aside>
+
+  <main class="main">
+    <section class="chartbox">
+      <div class="toolbar">
+        <div class="ttl"><b id="chTitle"></b><span id="chSub"></span></div>
+        <div class="spacer"></div>
+        <div class="seg zoom" id="zoomSeg">
+          <button type="button" id="zOut" aria-label="Zoom out">−</button>
+          <button type="button" id="zLbl" disabled>70</button>
+          <button type="button" id="zIn" aria-label="Zoom in">+</button>
+          <button type="button" id="zReset" aria-label="Reset zoom">⟲</button>
+        </div>
+        <div class="seg" id="tfSeg"></div>
+      </div>
+      <canvas id="chart"></canvas>
+    </section>
+    <section class="panel bottom">
+      <div class="tabs">
+        <button class="on" data-tab="active" id="tabActive"></button>
+        <button data-tab="history" id="tabHistory" data-i18n="tab_history">Riwayat</button>
+        <div class="stats"><span><span data-i18n="winrate">Win rate</span> <b id="stWin">–</b></span><span><span data-i18n="total_pl">Total P/L</span> <b id="stPl">–</b></span></div>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+  </main>
+
+  <section class="dock">
+    <div class="bl">
+      <div class="timewrap">
+        <button type="button" class="timebtn" id="timeBtn" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span><small data-i18n="time_label">Waktu entry</small><b id="smDur">–</b></span>
+        </button>
+        <div class="pop" id="timePop" role="dialog">
+          <div class="p-title" data-i18n="time_label">Waktu entry</div>
+          <div class="chips" id="durChips"></div>
+          <div class="cdur">
+            <input id="cMin" inputmode="numeric" maxlength="2" value="0" aria-label="min"><span data-i18n="unit_min">mnt</span>
+            <input id="cSec" inputmode="numeric" maxlength="2" value="45" aria-label="sec"><span data-i18n="unit_sec">dtk</span>
+            <button type="button" id="cSet" data-i18n="apply">Pasang</button>
+          </div>
+          <div class="note" data-i18n="time_note">Custom: 5 detik sampai 60 menit</div>
+        </div>
+      </div>
+      <div class="pinfo">
+        <div class="pair"><b id="tpName"></b><span class="pay" id="tpPay"></span></div>
+        <div class="pl"><span data-i18n="win_profit">Profit jika menang</span> <b class="up" id="smProfit">–</b></div>
+      </div>
+    </div>
+    <div class="bm">
+      <div class="amt"><button id="amtMinus" aria-label="−">−</button><input id="amt" inputmode="decimal" value="100" aria-label="Amount"><button id="amtPlus" aria-label="+">+</button></div>
+      <div class="chips" id="amtChips"></div>
+    </div>
+    <div class="br">
+      <button class="go u" id="btnUp" data-i18n-title="sc_up"><span data-i18n="up">NAIK</span> <span>▲</span></button>
+      <button class="go d" id="btnDown" data-i18n-title="sc_down"><span data-i18n="down">TURUN</span> <span>▼</span></button>
+    </div>
+  </section>
+
+  <footer class="foot" data-i18n="footer"></footer>
+</div>
+<div id="toasts"></div>
+
+<!-- ============ LOGIN / SETUP ============ -->
+<div class="auth" id="auth" hidden>
+  <div class="acard">
+    <div class="alang seg" id="authLang">
+      <button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button>
+    </div>
+    <div class="alogo">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><use href="#nvlogo"/></svg>
+      <span class="wm">Nova<em>Trade</em></span>
+    </div>
+
+    <section id="stLogin">
+      <h2 data-i18n="auth_title"></h2>
+      <p class="sub" data-i18n="auth_sub"></p>
+      <div id="gBtn"></div>
+      <div id="localBox" hidden>
+        <div class="warn"><span class="tagwarn" data-i18n="local_badge"></span><div data-i18n="local_note"></div></div>
+        <input class="field" id="lEmail" type="email" autocomplete="email" inputmode="email" data-i18n-ph="email_ph">
+        <button class="primary" id="lGo" data-i18n="continue"></button>
+      </div>
+      <p class="err" id="authErr"></p>
+      <p class="gsub" data-i18n="auth_foot"></p>
+    </section>
+
+    <section id="stSetup" hidden>
+      <div class="who">
+        <div class="av" id="sAv"></div>
+        <div><h2 id="sHello"></h2><p class="sub" data-i18n="setup_sub"></p></div>
+      </div>
+      <label data-i18n="lang_label"></label>
+      <div class="opts" id="optLang">
+        <button type="button" data-lang="id"><b>Bahasa Indonesia</b><small>ID</small></button>
+        <button type="button" data-lang="en"><b>English</b><small>EN</small></button>
+      </div>
+      <label data-i18n="cur_label"></label>
+      <div class="opts cur" id="optCur"></div>
+      <label data-i18n="bal_label"></label>
+      <input class="field" id="sBal" inputmode="decimal">
+      <div class="chips" id="balChips"></div>
+      <p class="hint" id="balHint"></p>
+      <p class="err" id="setupErr"></p>
+      <button class="primary" id="sGo" data-i18n="start"></button>
+      <button class="link" id="sBack" data-i18n="switch_acct"></button>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+
+/* ================= KONFIGURASI ================= */
+// Isi dengan "Web client ID" dari Google Cloud Console (APIs & Services > Credentials > OAuth client ID > Web application).
+// Tambahkan origin tempat halaman ini dibuka (mis. https://domainmu.com atau http://localhost:8000) ke "Authorized JavaScript origins".
+// Kosong = login Google asli belum aktif, halaman memakai MODE UJI LOKAL (email tanpa password).
+const GOOGLE_CLIENT_ID = '';
+
+const ACC_KEY = 'novatrade_accounts_v1', SES_KEY = 'novatrade_session_v1', LANG_KEY = 'novatrade_lang_v1';
+const MIN_DUR = 5, MAX_DUR = 3600;
+const DURATIONS = [15,30,60,300];
+const TFS = [5,15,30,60,300];
+const ZMIN = 15, ZMAX = 200;
+
+const CURRENCIES = {
+  USD:{sym:'$',  locale:'en-US', dec:2, quick:[10,50,100,500,1000], step:10, min:1, max:100000, bal:[1000,10000,50000]},
+  IDR:{sym:'Rp', locale:'id-ID', dec:0, quick:[10000,50000,100000,500000,1000000], step:10000, min:10000, max:1000000000, bal:[1000000,10000000,100000000]},
+  EUR:{sym:'€',  locale:'de-DE', dec:2, quick:[10,50,100,500,1000], step:10, min:1, max:100000, bal:[1000,10000,50000]},
+  GBP:{sym:'£',  locale:'en-GB', dec:2, quick:[10,50,100,500,1000], step:10, min:1, max:100000, bal:[1000,10000,50000]},
+  MYR:{sym:'RM', locale:'ms-MY', dec:2, quick:[10,50,100,500,1000], step:10, min:1, max:100000, bal:[1000,10000,50000]},
+};
+const BAL_MULT = 100; // saldo awal maksimal = batas jumlah trade x 100
+
+const ASSETS = [
+  {id:'EURUSD',name:'EUR/USD',type:'forex',    base:1.0850,vol:0.00012,dec:5,pay:0.86},
+  {id:'GBPUSD',name:'GBP/USD',type:'forex',    base:1.2710,vol:0.00014,dec:5,pay:0.85},
+  {id:'USDJPY',name:'USD/JPY',type:'forex',    base:151.20,vol:0.012,  dec:3,pay:0.84},
+  {id:'BTCUSD',name:'BTC/USD',type:'crypto',   base:67000, vol:14,     dec:2,pay:0.82},
+  {id:'ETHUSD',name:'ETH/USD',type:'crypto',   base:3500,  vol:1.1,    dec:2,pay:0.82},
+  {id:'XAUUSD',name:'Gold',   type:'commodity',base:2350,  vol:0.35,   dec:2,pay:0.88},
+  {id:'AAPL',  name:'Apple',  type:'stock',    base:190,   vol:0.05,   dec:2,pay:0.80},
+];
+
+/* ================= BAHASA ================= */
+const I18N = {
+  id:{
+    assets:'Aset', reset:'Reset saldo', balance:'Saldo akun', logout:'Keluar',
+    tab_active:'Trade Aktif ({n})', tab_history:'Riwayat', winrate:'Win rate', total_pl:'Total P/L',
+    empty_active:'Belum ada trade aktif.\nPilih Naik atau Turun di bar bawah.', empty_history:'Riwayat masih kosong.',
+    time_label:'Waktu entry', time_note:'Custom: 5 detik sampai 60 menit', unit_min:'mnt', unit_sec:'dtk', apply:'Pasang',
+    win_profit:'Profit jika menang', up:'NAIK', down:'TURUN', sc_up:'Pintasan: panah atas', sc_down:'Pintasan: panah bawah',
+    footer:'Simulator edukasi: harga dihasilkan acak di browser, saldo adalah uang virtual. Tidak ada deposit, penarikan, atau pasar nyata.',
+    chsub:'{type} · simulasi · scroll untuk zoom', local_time:'waktu lokal',
+    type_forex:'Forex', type_crypto:'Crypto', type_commodity:'Komoditas', type_stock:'Saham',
+    cur_USD:'Dolar AS', cur_IDR:'Rupiah', cur_EUR:'Euro', cur_GBP:'Poundsterling', cur_MYR:'Ringgit',
+    toast_dur_title:'Durasi disesuaikan', toast_dur_msg:'Batas durasi 5 detik sampai 60 menit.',
+    toast_nofunds:'Saldo tidak cukup', toast_nofunds_msg:'Saldo kamu {bal}.',
+    toast_open_up:'Posisi NAIK dibuka', toast_open_down:'Posisi TURUN dibuka',
+    toast_win:'Menang!', toast_lose:'Kalah', toast_tie:'Seri (modal kembali)',
+    toast_noreset:'Tidak bisa reset', toast_noreset_msg:'Selesaikan dulu trade yang masih aktif.', toast_reset:'Saldo direset',
+    toast_welcome:'Selamat datang kembali', toast_welcome_msg:'Data akunmu sudah dipulihkan.',
+    toast_new:'Akun siap', toast_new_msg:'Selamat trading!',
+    auth_title:'Masuk ke NovaTrade', auth_sub:'Tanpa password. Masuk dengan akun Google, dan data akunmu (saldo, riwayat, pengaturan) otomatis kembali setiap kali kamu masuk lagi.',
+    auth_foot:'Akun baru akan diminta memilih bahasa, mata uang, dan saldo awal.',
+    local_badge:'MODE UJI LOKAL', local_note:'Google Client ID belum diisi di file ini, jadi login Google asli belum aktif. Untuk mencoba alur yang sama, masukkan email di bawah (tanpa password; data tersimpan di browser ini saja).',
+    email_ph:'email@contoh.com', continue:'Lanjut', err_email:'Masukkan email yang valid.',
+    err_gsi:'Google Sign-In gagal dimuat. Buka halaman lewat http(s), bukan file://, dan cek koneksi internet.',
+    err_token:'Token Google tidak valid atau kedaluwarsa. Coba lagi.',
+    setup_hello:'Halo, {name}!', setup_sub:'Atur akun trading kamu. Pilihan ini tersimpan di akunmu.',
+    lang_label:'Bahasa', cur_label:'Mata uang', bal_label:'Saldo awal (uang virtual)',
+    bal_hint:'Minimal {min}, maksimal {max}.', err_bal:'Saldo awal harus antara {min} dan {max}.',
+    start:'Mulai trading', switch_acct:'Ganti akun',
+  },
+  en:{
+    assets:'Assets', reset:'Reset balance', balance:'Account balance', logout:'Sign out',
+    tab_active:'Active trades ({n})', tab_history:'History', winrate:'Win rate', total_pl:'Total P/L',
+    empty_active:'No active trades.\nPick Up or Down in the bottom bar.', empty_history:'History is empty.',
+    time_label:'Entry time', time_note:'Custom: 5 seconds to 60 minutes', unit_min:'min', unit_sec:'sec', apply:'Apply',
+    win_profit:'Profit if you win', up:'UP', down:'DOWN', sc_up:'Shortcut: arrow up', sc_down:'Shortcut: arrow down',
+    footer:'Educational simulator: prices are randomly generated in your browser and the balance is virtual money. No deposits, withdrawals or real markets.',
+    chsub:'{type} · simulated · scroll to zoom', local_time:'local time',
+    type_forex:'Forex', type_crypto:'Crypto', type_commodity:'Commodities', type_stock:'Stocks',
+    cur_USD:'US Dollar', cur_IDR:'Indonesian Rupiah', cur_EUR:'Euro', cur_GBP:'Pound Sterling', cur_MYR:'Malaysian Ringgit',
+    toast_dur_title:'Duration adjusted', toast_dur_msg:'Duration must be between 5 seconds and 60 minutes.',
+    toast_nofunds:'Insufficient balance', toast_nofunds_msg:'Your balance is {bal}.',
+    toast_open_up:'UP position opened', toast_open_down:'DOWN position opened',
+    toast_win:'You won!', toast_lose:'You lost', toast_tie:'Tie (stake returned)',
+    toast_noreset:'Cannot reset', toast_noreset_msg:'Finish your active trades first.', toast_reset:'Balance reset',
+    toast_welcome:'Welcome back', toast_welcome_msg:'Your account data has been restored.',
+    toast_new:'Account ready', toast_new_msg:'Happy trading!',
+    auth_title:'Sign in to NovaTrade', auth_sub:'No password. Sign in with your Google account and your data (balance, history, settings) comes back automatically every time you sign in again.',
+    auth_foot:'New accounts will be asked to choose a language, currency and starting balance.',
+    local_badge:'LOCAL TEST MODE', local_note:'No Google Client ID is set in this file, so real Google sign-in is not active yet. To try the same flow, enter an email below (no password; data is stored in this browser only).',
+    email_ph:'email@example.com', continue:'Continue', err_email:'Enter a valid email.',
+    err_gsi:'Google Sign-In failed to load. Open the page via http(s), not file://, and check your connection.',
+    err_token:'The Google token is invalid or expired. Please try again.',
+    setup_hello:'Hi, {name}!', setup_sub:'Set up your trading account. These choices are saved to your account.',
+    lang_label:'Language', cur_label:'Currency', bal_label:'Starting balance (virtual money)',
+    bal_hint:'Minimum {min}, maximum {max}.', err_bal:'Starting balance must be between {min} and {max}.',
+    start:'Start trading', switch_acct:'Switch account',
+  }
+};
+
+/* ================= STATE ================= */
+const S = {
+  lang: 'id', cur: 'USD', startBal: 0, user: null,
+  asset: ASSETS[0], tf: 15, dur: 30, amount: 100, count: 70,
+  balance: 0, active: [], history: [], tab: 'active', mouse: null, nextId: 1
+};
+const SU = {lang:'id', cur:'USD', bal:0, profile:null}; // state layar setup
+
+function t(k, v){
+  let s = (I18N[S.lang] && I18N[S.lang][k]); if(s === undefined) s = I18N.id[k]; if(s === undefined) s = k;
+  if(v) for(const x in v) s = s.split('{'+x+'}').join(v[x]);
+  return s;
+}
+const CUR = () => CURRENCIES[S.cur] || CURRENCIES.USD;
+const fmtCache = {};
+function moneyFmt(code){
+  if(!fmtCache[code]){
+    const c = CURRENCIES[code];
+    fmtCache[code] = new Intl.NumberFormat(c.locale, {style:'currency', currency:code, minimumFractionDigits:c.dec, maximumFractionDigits:c.dec});
+  }
+  return fmtCache[code];
+}
+const fmtMoney = v => moneyFmt(S.cur).format(v);
+const fmtMoneyC = (code, v) => moneyFmt(code).format(v);
+const shortFmt = (code, v) => CURRENCIES[code].sym + new Intl.NumberFormat(CURRENCIES[code].locale, {notation:'compact', maximumFractionDigits:0}).format(v);
+function parseNum(str, code){
+  str = String(str).trim();
+  if(CURRENCIES[code].dec === 0) return parseInt(str.replace(/[^\d]/g,''), 10);
+  return parseFloat(str.replace(',','.'));
+}
+const roundC = (code, v) => CURRENCIES[code].dec === 0 ? Math.round(v) : Math.round(v*100)/100;
+const fmtDur = s => s < 60 ? s + ' ' + t('unit_sec') : Math.floor(s/60) + ' ' + t('unit_min') + (s%60 ? ' ' + (s%60) + ' ' + t('unit_sec') : '');
+
+function applyLang(){
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === S.lang));
+  $('#langBtn').textContent = S.lang.toUpperCase();
+  try{ localStorage.setItem(LANG_KEY, S.lang); }catch(e){}
+}
+
+/* ================= PENYIMPANAN AKUN ================= */
+function readAll(){ try{ const o = JSON.parse(localStorage.getItem(ACC_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; }catch(e){ return {}; } }
+function writeAll(o){ try{ localStorage.setItem(ACC_KEY, JSON.stringify(o)); }catch(e){} }
+function save(){
+  if(!S.user) return;
+  const all = readAll();
+  all[S.user.id] = Object.assign({}, S.user, {lang:S.lang, cur:S.cur, startBal:S.startBal, balance:S.balance,
+    history:S.history.slice(0,100), active:S.active, nextId:S.nextId});
+  writeAll(all);
+}
+function setSession(id){ try{ if(id) localStorage.setItem(SES_KEY, id); else localStorage.removeItem(SES_KEY); }catch(e){} }
+
+/* ================= ENGINE HARGA ================= */
+function gauss(){ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function step(a,k){
+  a.drift = a.drift*0.985 + gauss()*a.vol*0.05*k;
+  a.price += a.drift + gauss()*a.vol*k + (a.base-a.price)*0.00015*k;
+  if(a.price < a.vol*10) a.price = a.vol*10;
+}
+function seed(a){
+  a.price = a.base; a.drift = 0; a.t = []; a.p = [];
+  const now = Date.now(), n = 24000;
+  for(let i=0;i<n;i++){ step(a,2); a.t.push(now-(n-i)*2000); a.p.push(a.price); }
+}
+const MAX_PTS = 60000;
+function tickAll(){
+  const now = Date.now();
+  for(const a of ASSETS){
+    step(a,1); a.t.push(now); a.p.push(a.price);
+    if(a.t.length > MAX_PTS){ a.t.splice(0,5000); a.p.splice(0,5000); }
+  }
+}
+function buildCandles(a, tf, count){
+  const ms = tf*1000, out = [];
+  let cur = null;
+  for(let i=a.t.length-1;i>=0;i--){
+    const b = Math.floor(a.t[i]/ms), p = a.p[i];
+    if(!cur || cur.b !== b){
+      if(out.length >= count) break;
+      cur = {b, t:b*ms, o:p, h:p, l:p, c:p}; out.push(cur);
+    }else{
+      cur.o = p; if(p>cur.h)cur.h=p; if(p<cur.l)cur.l=p;
+    }
+  }
+  // berjalan mundur: titik pertama dalam bucket = close, titik terakhir = open
+  return out.reverse();
+}
+
+/* ================= CHART ================= */
+const cv = $('#chart'), ctx = cv.getContext('2d');
+let CW = 0, CH = 0;
+function resize(){
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  CW = Math.max(1,r.width); CH = Math.max(1,r.height);
+  cv.width = Math.round(CW*dpr); cv.height = Math.round(CH*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  draw();
+}
+function fmtTime(ts, withSec){
+  const d = new Date(ts), p = n => String(n).padStart(2,'0');
+  return withSec ? `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}` : `${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function draw(){
+  const a = S.asset, dec = a.dec;
+  ctx.clearRect(0,0,CW,CH);
+  const L = 10, R = 78, T = 52, B = 28, pw = CW-L-R, ph = CH-T-B;
+  if(pw < 50 || ph < 50) return;
+  const cs = buildCandles(a, S.tf, S.count);
+  if(!cs.length) return;
+  let lo = Infinity, hi = -Infinity;
+  for(const c of cs){ if(c.l<lo)lo=c.l; if(c.h>hi)hi=c.h; }
+  if(hi-lo < a.vol*4){ const m=(hi+lo)/2; hi=m+a.vol*2; lo=m-a.vol*2; }
+  const pad = (hi-lo)*0.12; lo -= pad; hi += pad;
+  const slots = S.count + 6, cw = pw/slots;
+  const X = i => L + (i + (S.count - cs.length) + 0.5)*cw;
+  const Y = p => T + (hi-p)/(hi-lo)*ph;
+
+  ctx.font = '11px system-ui,sans-serif'; ctx.textBaseline = 'middle';
+  const rows = 6;
+  for(let i=0;i<=rows;i++){
+    const y = T + ph*i/rows, p = hi - (hi-lo)*i/rows;
+    ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(L+pw,y); ctx.stroke();
+    ctx.fillStyle = '#7d89aa'; ctx.textAlign = 'left';
+    ctx.fillText(p.toFixed(dec), L+pw+8, y);
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  const every = Math.max(1, Math.round(cs.length/(CW < 520 ? 3 : 7)));
+  for(let i=0;i<cs.length;i+=every){
+    const x = X(i);
+    ctx.strokeStyle = 'rgba(255,255,255,.035)';
+    ctx.beginPath(); ctx.moveTo(x,T); ctx.lineTo(x,T+ph); ctx.stroke();
+    ctx.fillStyle = '#7d89aa';
+    ctx.fillText(fmtTime(cs[i].t, S.tf < 60), x, CH-9);
+  }
+  const bw = Math.max(1, Math.min(cw*0.7, 44));
+  for(const [i,c] of cs.entries()){
+    const x = X(i), up = c.c >= c.o, col = up ? '#1ed08a' : '#ff4b6b';
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x,Y(c.h)); ctx.lineTo(x,Y(c.l)); ctx.stroke();
+    const y1 = Y(Math.max(c.o,c.c)), y2 = Y(Math.min(c.o,c.c));
+    ctx.fillRect(x-bw/2, y1, bw, Math.max(1,y2-y1));
+  }
+  for(const tr of S.active){
+    if(tr.assetId !== a.id || tr.entry < lo || tr.entry > hi) continue;
+    const y = Y(tr.entry), col = tr.dir === 'up' ? '#1ed08a' : '#ff4b6b';
+    ctx.setLineDash([2,4]); ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(L+pw,y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = '11px system-ui,sans-serif';
+    const txt = `${tr.dir==='up'?'▲':'▼'} ${fmtMoney(tr.amount)}`;
+    const w = ctx.measureText(txt).width + 14;
+    ctx.fillStyle = col; roundRect(L+8, y-10, w, 20, 6); ctx.fill();
+    ctx.fillStyle = '#04130c'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, L+15, y+0.5);
+  }
+  const last = cs[cs.length-1], yl = Y(a.price), lcol = last.c >= last.o ? '#1ed08a' : '#ff4b6b';
+  ctx.setLineDash([5,4]); ctx.strokeStyle = lcol; ctx.globalAlpha = .8;
+  ctx.beginPath(); ctx.moveTo(L,yl); ctx.lineTo(L+pw,yl); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  ctx.fillStyle = lcol; roundRect(L+pw+2, yl-10, R-6, 20, 5); ctx.fill();
+  ctx.fillStyle = '#04130c'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = 'bold 11px system-ui,sans-serif';
+  ctx.fillText(a.price.toFixed(dec), L+pw+7, yl+0.5);
+  const m = S.mouse;
+  if(m && m.x >= L && m.x <= L+pw && m.y >= T && m.y <= T+ph){
+    ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(m.x,T); ctx.lineTo(m.x,T+ph); ctx.moveTo(L,m.y); ctx.lineTo(L+pw,m.y); ctx.stroke(); ctx.setLineDash([]);
+    const p = hi - (m.y-T)/ph*(hi-lo);
+    ctx.fillStyle = '#2a3558'; roundRect(L+pw+2, m.y-10, R-6, 20, 5); ctx.fill();
+    ctx.fillStyle = '#e8ecf8'; ctx.font = '11px system-ui,sans-serif'; ctx.fillText(p.toFixed(dec), L+pw+7, m.y+0.5);
+  }
+}
+cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(); S.mouse = {x:e.clientX-r.left, y:e.clientY-r.top}; draw(); });
+cv.addEventListener('mouseleave', () => { S.mouse = null; draw(); });
+function setZoom(n){
+  S.count = Math.max(ZMIN, Math.min(ZMAX, Math.round(n)));
+  $('#zLbl').textContent = S.count;
+  draw();
+}
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  setZoom(S.count * (e.deltaY > 0 ? 1.12 : 1/1.12) + (e.deltaY > 0 ? 1 : -1));
+}, {passive:false});
+let pinch = null;
+const tdist = tt => Math.hypot(tt[0].clientX-tt[1].clientX, tt[0].clientY-tt[1].clientY);
+cv.addEventListener('touchstart', e => { if(e.touches.length === 2) pinch = {d:tdist(e.touches), n:S.count}; }, {passive:true});
+cv.addEventListener('touchmove', e => {
+  if(e.touches.length === 2 && pinch){ e.preventDefault(); const d = tdist(e.touches); if(d > 0) setZoom(pinch.n * pinch.d / d); }
+}, {passive:false});
+cv.addEventListener('touchend', () => { pinch = null; });
+// kunci zoom halaman: UI diam, hanya candlestick yang bisa di-zoom
+document.addEventListener('wheel', e => { if(e.ctrlKey) e.preventDefault(); }, {passive:false});
+document.addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && ['+','-','=','_','0'].includes(e.key)) e.preventDefault(); });
+['gesturestart','gesturechange','gestureend'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
+document.addEventListener('dblclick', e => { if(!(e.target instanceof HTMLInputElement)) e.preventDefault(); });
+window.addEventListener('resize', resize);
+
+/* ================= UI ================= */
+const assetEls = {};
+function buildAssets(){
+  const box = $('#assets'); box.innerHTML = '';
+  for(const a of ASSETS){
+    const b = document.createElement('button');
+    b.className = 'asset'; b.type = 'button';
+    b.innerHTML = '<div><div class="n"></div><div class="t"></div></div><div class="r"><div class="pr"></div><div class="ch"></div></div>';
+    b.querySelector('.n').textContent = a.name;
+    b.querySelector('.t').textContent = t('type_'+a.type);
+    b.addEventListener('click', () => selectAsset(a));
+    box.appendChild(b); assetEls[a.id] = b;
+  }
+}
+function updateAssets(){
+  for(const a of ASSETS){
+    const el = assetEls[a.id], ch = (a.price/a.p[0]-1)*100;
+    el.querySelector('.pr').textContent = a.price.toFixed(a.dec);
+    const c = el.querySelector('.ch'); c.textContent = (ch>=0?'+':'') + ch.toFixed(2) + '%'; c.className = 'ch ' + (ch>=0?'up':'down');
+    el.classList.toggle('active', a === S.asset);
+  }
+}
+function selectAsset(a){ S.asset = a; refreshHeaderAndPanel(); updateAssets(); draw(); }
+
+function buildChips(){
+  const tf = $('#tfSeg'); tf.innerHTML = '';
+  for(const s of TFS){
+    const b = document.createElement('button'); b.type='button';
+    b.textContent = s < 60 ? s+'s' : (s/60)+'m'; b.dataset.v = s;
+    b.addEventListener('click', () => { S.tf = s; markChips(); draw(); });
+    tf.appendChild(b);
+  }
+  const d = $('#durChips'); d.innerHTML = '';
+  for(const s of DURATIONS){
+    const b = document.createElement('button'); b.type='button';
+    b.textContent = fmtDur(s); b.dataset.v = s;
+    b.addEventListener('click', () => { S.dur = s; markChips(); updateSummary(); closePop(); });
+    d.appendChild(b);
+  }
+  const q = $('#amtChips'); q.innerHTML = '';
+  for(const v of CUR().quick){
+    const b = document.createElement('button'); b.type='button'; b.textContent = shortFmt(S.cur, v);
+    b.addEventListener('click', () => setAmount(v));
+    q.appendChild(b);
+  }
+}
+function markChips(){
+  document.querySelectorAll('#tfSeg button').forEach(b => b.classList.toggle('on', +b.dataset.v === S.tf));
+  document.querySelectorAll('#durChips button').forEach(b => b.classList.toggle('on', +b.dataset.v === S.dur));
+}
+function setAmount(v){
+  const c = CUR();
+  v = Number(v); if(!isFinite(v)) v = c.min;
+  S.amount = Math.min(c.max, Math.max(c.min, roundC(S.cur, v)));
+  $('#amt').value = S.amount; updateSummary();
+}
+function readAmount(){
+  const v = parseNum($('#amt').value, S.cur);
+  setAmount(isFinite(v) ? v : S.amount);
+}
+function refreshHeaderAndPanel(){
+  const a = S.asset;
+  $('#chTitle').textContent = a.name;
+  $('#chSub').textContent = t('chsub', {type: t('type_'+a.type)});
+  $('#tpName').textContent = a.name;
+  $('#tpPay').textContent = '+' + Math.round(a.pay*100) + '%';
+  updateSummary();
+}
+function updateSummary(){
+  const a = S.asset, profit = S.amount*a.pay;
+  $('#smDur').textContent = fmtDur(S.dur);
+  $('#smProfit').textContent = '+' + fmtMoney(profit);
+}
+function renderBalance(){ $('#balance').textContent = S.user ? fmtMoney(S.balance) : '–'; }
+
+function closePop(){
+  const p = $('#timePop'), b = $('#timeBtn');
+  p.classList.remove('open'); b.classList.remove('open'); b.setAttribute('aria-expanded','false');
+}
+
+function toast(kind, title, msg){
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  const b = document.createElement('b'); b.textContent = title;
+  const s = document.createElement('span'); s.textContent = msg || '';
+  el.append(b, s);
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), 4500);
+}
+
+/* ================= SUARA & GETAR ================= */
+let actx = null, soundOn = true;
+try{ soundOn = localStorage.getItem('novatrade_sound_v1') !== '0'; }catch(e){}
+function tone(f, start, dur, type, vol){
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || 'sine'; o.frequency.value = f;
+  const t0 = actx.currentTime + start;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function sfx(kind){
+  try{
+    if(navigator.vibrate) navigator.vibrate(kind === 'win' ? [40,40,40] : kind === 'lose' ? 120 : 25);
+    if(!soundOn) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    if(!actx) actx = new AC();
+    if(actx.state === 'suspended') actx.resume();
+    if(kind === 'open'){ tone(660, 0, .09, 'triangle'); tone(880, .07, .1, 'triangle'); }
+    else if(kind === 'win'){ tone(523, 0, .14, 'sine', .15); tone(659, .12, .14, 'sine', .15); tone(784, .24, .24, 'sine', .15); }
+    else if(kind === 'lose'){ tone(330, 0, .18, 'sawtooth', .07); tone(247, .15, .3, 'sawtooth', .07); }
+    else tone(440, 0, .15, 'sine');
+  }catch(e){}
+}
+function renderSound(){ $('#sndBtn').textContent = soundOn ? '🔊' : '🔇'; }
+
+/* ================= TRADING ================= */
+function placeTrade(dir){
+  if(!S.user) return;
+  readAmount();
+  const a = S.asset;
+  if(S.amount > S.balance){ toast('lose', t('toast_nofunds'), t('toast_nofunds_msg', {bal: fmtMoney(S.balance)})); return; }
+  const now = Date.now();
+  S.balance = Math.round((S.balance - S.amount)*100)/100;
+  S.active.push({id:S.nextId++, assetId:a.id, dir, amount:S.amount, entry:a.price, pay:a.pay, open:now, expire:now+S.dur*1000, dur:S.dur});
+  save(); renderBalance(); renderList(true); draw();
+  sfx('open');
+  toast('', dir==='up' ? t('toast_open_up') : t('toast_open_down'), `${a.name} @ ${a.price.toFixed(a.dec)} · ${fmtMoney(S.amount)}`);
+}
+function settle(){
+  if(!S.user) return;
+  const now = Date.now(); let changed = false;
+  for(const tr of S.active.slice()){
+    if(tr.expire > now) continue;
+    const a = ASSETS.find(x => x.id === tr.assetId); if(!a) continue;
+    const exit = a.price, r = v => Number(v.toFixed(a.dec));
+    let res, profit;
+    if(r(exit) === r(tr.entry)){ res = 'seri'; profit = 0; S.balance += tr.amount; }
+    else if((tr.dir === 'up' && exit > tr.entry) || (tr.dir === 'down' && exit < tr.entry)){
+      res = 'menang'; profit = tr.amount*tr.pay; S.balance += tr.amount + profit;
+    }else{ res = 'kalah'; profit = -tr.amount; }
+    S.balance = Math.round(S.balance*100)/100;
+    S.active = S.active.filter(x => x.id !== tr.id);
+    S.history.unshift({id:tr.id, assetId:tr.assetId, name:a.name, dir:tr.dir, amount:tr.amount, entry:tr.entry, exit, dec:a.dec, res, profit:Math.round(profit*100)/100, at:now});
+    if(S.history.length > 100) S.history.length = 100;
+    sfx(res==='menang'?'win':res==='kalah'?'lose':'tie');
+    toast(res==='menang'?'win':res==='kalah'?'lose':'', res==='menang'?t('toast_win'):res==='kalah'?t('toast_lose'):t('toast_tie'),
+      `${a.name} · ${profit>=0?'+':''}${fmtMoney(profit)}`);
+    changed = true;
+  }
+  if(changed){ save(); renderBalance(); renderList(true); renderStats(); draw(); }
+}
+function renderStats(){
+  const h = S.history, wins = h.filter(x => x.res === 'menang').length, dec = h.filter(x => x.res !== 'seri').length;
+  const pl = h.reduce((s,x) => s + x.profit, 0);
+  $('#stWin').textContent = dec ? Math.round(wins/dec*100)+'%' : '–';
+  const el = $('#stPl');
+  if(!S.user){ el.textContent = '–'; el.className = ''; return; }
+  el.textContent = (pl>=0?'+':'') + fmtMoney(pl); el.className = pl>=0 ? 'up' : 'down';
+}
+
+let listSig = '';
+function renderList(force){
+  $('#tabActive').textContent = t('tab_active', {n: S.active.length});
+  const sig = S.lang + '|' + S.tab + '|' + S.active.map(x => x.id).join(',') + '|' + S.history.length + '|' + (S.history[0] ? S.history[0].id : 0);
+  if(!force && sig === listSig) return;
+  listSig = sig;
+  const box = $('#list'); box.innerHTML = '';
+  const empty = key => { const d = document.createElement('div'); d.className = 'empty'; d.textContent = t(key); box.appendChild(d); };
+  if(S.tab === 'active'){
+    if(!S.active.length){ empty('empty_active'); return; }
+    for(const tr of S.active){
+      const a = ASSETS.find(x => x.id === tr.assetId);
+      const row = document.createElement('div'); row.className = 'trade-row'; row.dataset.id = tr.id;
+      row.innerHTML = `<div class="l"><span class="tag ${tr.dir}">${tr.dir==='up'?'▲':'▼'}</span><b class="nm"></b><span class="muted dt"></span></div>
+        <div class="r"><b class="st"></b> <span class="muted cd"></span></div><div class="bar"><i></i></div>`;
+      row.querySelector('.nm').textContent = a.name;
+      row.querySelector('.dt').textContent = `${fmtMoney(tr.amount)} @ ${tr.entry.toFixed(a.dec)}`;
+      box.appendChild(row);
+    }
+    updateActiveRows();
+  }else{
+    if(!S.history.length){ empty('empty_history'); return; }
+    for(const h of S.history){
+      const row = document.createElement('div'); row.className = 'trade-row';
+      const cls = h.profit > 0 ? 'up' : h.profit < 0 ? 'down' : 'muted';
+      row.innerHTML = `<div class="l"><span class="tag ${h.dir}">${h.dir==='up'?'▲':'▼'}</span><b class="nm"></b><span class="muted dt"></span></div>
+        <div class="r"><b class="pf ${cls}"></b> <span class="muted tm"></span></div>`;
+      row.querySelector('.nm').textContent = h.name;
+      row.querySelector('.dt').textContent = `${h.entry.toFixed(h.dec)} → ${h.exit.toFixed(h.dec)}`;
+      row.querySelector('.pf').textContent = (h.profit>=0?'+':'') + fmtMoney(h.profit);
+      row.querySelector('.tm').textContent = fmtTime(h.at, true);
+      box.appendChild(row);
+    }
+  }
+}
+function updateActiveRows(){
+  if(S.tab !== 'active') return;
+  const now = Date.now();
+  document.querySelectorAll('#list .trade-row[data-id]').forEach(row => {
+    const tr = S.active.find(x => x.id === +row.dataset.id); if(!tr) return;
+    const a = ASSETS.find(x => x.id === tr.assetId);
+    const left = Math.max(0, tr.expire - now), s = Math.ceil(left/1000);
+    row.querySelector('.cd').textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+    row.querySelector('.bar i').style.width = (left/(tr.dur*1000)*100) + '%';
+    const winning = (tr.dir === 'up' && a.price > tr.entry) || (tr.dir === 'down' && a.price < tr.entry);
+    const st = row.querySelector('.st');
+    st.textContent = winning ? '+' + fmtMoney(tr.amount*tr.pay) : '−' + fmtMoney(tr.amount);
+    st.className = 'st ' + (winning ? 'up' : 'down');
+  });
+}
+
+/* ================= LOGIN GOOGLE / SETUP AKUN ================= */
+function setAvatar(el, name, pic){
+  el.textContent = '';
+  if(pic && /^https:\/\//i.test(pic)){
+    const img = document.createElement('img'); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.src = pic;
+    img.onerror = () => { el.textContent = (name || '?').trim().charAt(0).toUpperCase(); };
+    el.appendChild(img);
+  }else el.textContent = (name || '?').trim().charAt(0).toUpperCase();
+}
+function showAuth(which){
+  closePop();
+  $('#auth').hidden = false;
+  $('#stLogin').hidden = which !== 'login';
+  $('#stSetup').hidden = which !== 'setup';
+  $('#authErr').textContent = ''; $('#setupErr').textContent = '';
+  if(which === 'login') initGoogle();
+}
+function hideAuth(){ $('#auth').hidden = true; }
+
+function parseJwt(tok){
+  const part = String(tok).split('.')[1]; if(!part) return null;
+  try{
+    const b64 = part.replace(/-/g,'+').replace(/_/g,'/') + '==='.slice((part.length+3)%4);
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }catch(e){ return null; }
+}
+let gsiState = 'idle'; // idle | loading | ready | failed
+function initGoogle(){
+  const gBtn = $('#gBtn'), local = $('#localBox');
+  if(!GOOGLE_CLIENT_ID){ gBtn.hidden = true; local.hidden = false; return; }
+  local.hidden = true; gBtn.hidden = false;
+  const render = () => {
+    gBtn.textContent = '';
+    window.google.accounts.id.renderButton(gBtn, {theme:'filled_black', size:'large', shape:'pill', text:'continue_with', width:300, locale:S.lang});
+  };
+  if(gsiState === 'ready'){ render(); return; }
+  if(gsiState === 'loading') return;
+  gsiState = 'loading';
+  const sc = document.createElement('script');
+  sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.defer = true;
+  sc.onload = () => {
+    try{
+      window.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID, callback:onGoogleCred, auto_select:false});
+      gsiState = 'ready'; render();
+    }catch(e){ gsiState = 'failed'; $('#authErr').textContent = t('err_gsi'); }
+  };
+  sc.onerror = () => { gsiState = 'failed'; $('#authErr').textContent = t('err_gsi'); };
+  document.head.appendChild(sc);
+}
+// Catatan keamanan: token hanya didekode di browser (tanpa verifikasi tanda tangan). Cukup untuk demo uang virtual;
+// untuk sistem sungguhan, kirim credential ke server dan verifikasi di sana.
+function onGoogleCred(resp){
+  const p = parseJwt(resp && resp.credential);
+  const okIss = p && (p.iss === 'https://accounts.google.com' || p.iss === 'accounts.google.com');
+  if(!p || !okIss || p.aud !== GOOGLE_CLIENT_ID || !p.sub || (p.exp && p.exp*1000 < Date.now())){
+    $('#authErr').textContent = t('err_token'); return;
+  }
+  onSignedIn({id:'g:'+p.sub, name:p.name || (p.email||'').split('@')[0] || 'User', email:p.email || '', picture:p.picture || '', provider:'google'});
+}
+function localLogin(){
+  const email = $('#lEmail').value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ $('#authErr').textContent = t('err_email'); return; }
+  onSignedIn({id:'local:'+email, name:email.split('@')[0], email, picture:'', provider:'local'});
+}
+function onSignedIn(profile){
+  const all = readAll(), acc = all[profile.id];
+  if(acc){
+    acc.name = profile.name || acc.name; acc.email = profile.email || acc.email; acc.picture = profile.picture || acc.picture;
+    all[profile.id] = acc; writeAll(all); setSession(profile.id);
+    enterApp(acc, true);
+  }else{
+    SU.profile = profile;
+    SU.lang = S.lang; SU.cur = S.lang === 'id' ? 'IDR' : 'USD'; SU.bal = CURRENCIES[SU.cur].bal[1];
+    showSetup();
+  }
+}
+function showSetup(){
+  const p = SU.profile;
+  setAvatar($('#sAv'), p.name, p.picture);
+  renderSetup();
+  showAuth('setup');
+}
+function renderSetup(){
+  const p = SU.profile;
+  S.lang = SU.lang; applyLang();
+  $('#sHello').textContent = t('setup_hello', {name: p ? p.name : ''});
+  const oc = $('#optCur'); oc.innerHTML = '';
+  for(const code of Object.keys(CURRENCIES)){
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.cur = code;
+    b.classList.toggle('on', code === SU.cur);
+    const bb = document.createElement('b'); bb.textContent = CURRENCIES[code].sym + ' ' + code;
+    const sm = document.createElement('small'); sm.textContent = t('cur_'+code);
+    b.append(bb, sm);
+    b.addEventListener('click', () => { SU.cur = code; SU.bal = CURRENCIES[code].bal[1]; renderSetup(); });
+    oc.appendChild(b);
+  }
+  const c = CURRENCIES[SU.cur];
+  $('#sBal').value = SU.bal;
+  const bc = $('#balChips'); bc.innerHTML = '';
+  for(const v of c.bal){
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = fmtMoneyC(SU.cur, v);
+    b.addEventListener('click', () => { SU.bal = v; $('#sBal').value = v; syncBalChips(); });
+    b.dataset.v = v; bc.appendChild(b);
+  }
+  syncBalChips();
+  const lo = c.min, hi = c.max*BAL_MULT;
+  $('#balHint').textContent = t('bal_hint', {min: fmtMoneyC(SU.cur, lo), max: fmtMoneyC(SU.cur, hi)});
+  $('#setupErr').textContent = '';
+}
+function syncBalChips(){
+  document.querySelectorAll('#balChips button').forEach(b => b.classList.toggle('on', +b.dataset.v === SU.bal));
+}
+function finishSetup(){
+  const c = CURRENCIES[SU.cur], v = parseNum($('#sBal').value, SU.cur), lo = c.min, hi = c.max*BAL_MULT;
+  if(!isFinite(v) || v < lo || v > hi){
+    $('#setupErr').textContent = t('err_bal', {min: fmtMoneyC(SU.cur, lo), max: fmtMoneyC(SU.cur, hi)}); return;
+  }
+  const bal = roundC(SU.cur, v), p = SU.profile;
+  const acc = {id:p.id, name:p.name, email:p.email, picture:p.picture, provider:p.provider, created:Date.now(),
+    lang:SU.lang, cur:SU.cur, startBal:bal, balance:bal, history:[], active:[], nextId:1};
+  const all = readAll(); all[acc.id] = acc; writeAll(all); setSession(acc.id);
+  enterApp(acc, false);
+}
+
+function enterApp(acc, returning){
+  S.user = {id:acc.id, name:acc.name, email:acc.email, picture:acc.picture, provider:acc.provider, created:acc.created};
+  S.lang = acc.lang === 'en' ? 'en' : 'id';
+  S.cur = CURRENCIES[acc.cur] ? acc.cur : 'USD';
+  S.startBal = Number(acc.startBal) || CUR().bal[1];
+  S.balance = Number(acc.balance); if(!isFinite(S.balance)) S.balance = S.startBal;
+  S.history = Array.isArray(acc.history) ? acc.history.slice(0,100) : [];
+  S.active = Array.isArray(acc.active) ? acc.active.filter(x => x && ASSETS.some(a => a.id === x.assetId)) : [];
+  S.nextId = Number(acc.nextId) || 1;
+  // trade yang jatuh tempo saat kamu tidak di halaman: modal dikembalikan
+  const now = Date.now();
+  for(const tr of S.active.slice()){
+    if(tr.expire <= now){
+      const a = ASSETS.find(x => x.id === tr.assetId);
+      S.balance = Math.round((S.balance + tr.amount)*100)/100;
+      S.history.unshift({id:tr.id,assetId:tr.assetId,name:a.name,dir:tr.dir,amount:tr.amount,entry:tr.entry,exit:tr.entry,dec:a.dec,res:'seri',profit:0,at:now});
+      S.active = S.active.filter(x => x.id !== tr.id);
+    }
+  }
+  S.dur = 30; S.amount = CUR().quick[2];
+  S.tab = 'active'; document.querySelectorAll('.tabs [data-tab]').forEach(x => x.classList.toggle('on', x.dataset.tab === 'active'));
+  $('#userBox').hidden = false;
+  $('#uName').textContent = S.user.name; $('#uMail').textContent = S.user.email;
+  setAvatar($('#uAv'), S.user.name, S.user.picture);
+  hideAuth();
+  refreshAll();
+  save();
+  if(returning) toast('win', t('toast_welcome') + ', ' + S.user.name, t('toast_welcome_msg'));
+  else toast('', t('toast_new'), t('toast_new_msg'));
+}
+function refreshAll(){
+  applyLang();
+  buildAssets(); buildChips(); markChips();
+  refreshHeaderAndPanel(); updateAssets();
+  setAmount(S.amount); renderBalance(); renderStats();
+  listSig = ''; renderList(true);
+  $('#zLbl').textContent = S.count;
+  $('#cMin').value = 0; $('#cSec').value = 45;
+  draw();
+}
+function logout(){
+  save(); setSession(null);
+  S.user = null; S.active = []; S.history = []; S.balance = 0;
+  try{ if(window.google && window.google.accounts) window.google.accounts.id.disableAutoSelect(); }catch(e){}
+  $('#userBox').hidden = true;
+  $('#lEmail').value = '';
+  renderBalance(); renderStats(); listSig = ''; renderList(true);
+  showAuth('login');
+}
+
+/* ================= BOOT ================= */
+function init(){
+  let l = null; try{ l = localStorage.getItem(LANG_KEY); }catch(e){}
+  S.lang = (l === 'id' || l === 'en') ? l : ((navigator.language || 'en').toLowerCase().startsWith('id') ? 'id' : 'en');
+  for(const a of ASSETS) seed(a);
+  buildAssets(); buildChips(); markChips(); refreshHeaderAndPanel(); updateAssets(); applyLang(); renderList(true); renderStats();
+
+  $('#amtMinus').addEventListener('click', () => { readAmount(); setAmount(S.amount - CUR().step); });
+  $('#amtPlus').addEventListener('click', () => { readAmount(); setAmount(S.amount + CUR().step); });
+  $('#amt').addEventListener('change', readAmount);
+  const applyCustom = () => {
+    const m = parseInt($('#cMin').value, 10), sec = parseInt($('#cSec').value, 10);
+    let total = (isFinite(m) ? m : 0)*60 + (isFinite(sec) ? sec : 0);
+    if(total < MIN_DUR || total > MAX_DUR){
+      total = Math.min(MAX_DUR, Math.max(MIN_DUR, total));
+      toast('lose', t('toast_dur_title'), t('toast_dur_msg'));
+    }
+    S.dur = total;
+    $('#cMin').value = Math.floor(total/60); $('#cSec').value = total%60;
+    markChips(); updateSummary(); closePop();
+  };
+  $('#cSet').addEventListener('click', applyCustom);
+  ['#cMin','#cSec'].forEach(id => $(id).addEventListener('keydown', e => { if(e.key === 'Enter') applyCustom(); }));
+  $('#timeBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    const open = !$('#timePop').classList.contains('open');
+    $('#timePop').classList.toggle('open', open); $('#timeBtn').classList.toggle('open', open);
+    $('#timeBtn').setAttribute('aria-expanded', String(open));
+  });
+  $('#timePop').addEventListener('click', e => e.stopPropagation());
+  document.addEventListener('click', closePop);
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closePop(); });
+  $('#zIn').addEventListener('click', () => setZoom(S.count - 10));
+  $('#zOut').addEventListener('click', () => setZoom(S.count + 10));
+  $('#zReset').addEventListener('click', () => setZoom(70));
+  $('#btnUp').addEventListener('click', () => placeTrade('up'));
+  $('#btnDown').addEventListener('click', () => placeTrade('down'));
+  $('#resetBtn').addEventListener('click', () => {
+    if(!S.user) return;
+    if(S.active.length){ toast('lose', t('toast_noreset'), t('toast_noreset_msg')); return; }
+    S.balance = S.startBal; S.history = []; save(); renderBalance(); renderStats(); listSig = ''; renderList(true);
+    toast('', t('toast_reset'), fmtMoney(S.startBal));
+  });
+  document.querySelectorAll('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => {
+    S.tab = b.dataset.tab;
+    document.querySelectorAll('.tabs [data-tab]').forEach(x => x.classList.toggle('on', x === b));
+    renderList(true);
+  }));
+  document.addEventListener('keydown', e => {
+    if(!S.user || !$('#auth').hidden) return;
+    if(e.target && e.target.tagName === 'INPUT') return;
+    if(e.key === 'ArrowUp'){ e.preventDefault(); placeTrade('up'); }
+    if(e.key === 'ArrowDown'){ e.preventDefault(); placeTrade('down'); }
+  });
+
+  // bahasa: layar login, setup, dan header
+  const switchLang = lang => {
+    S.lang = lang;
+    if(!$('#stSetup').hidden){ SU.lang = lang; renderSetup(); }
+    else{
+      applyLang();
+      if(S.user){ buildAssets(); updateAssets(); buildChips(); markChips(); refreshHeaderAndPanel(); renderStats(); listSig = ''; renderList(true); save(); }
+      else initGoogle();
+    }
+  };
+  document.querySelectorAll('#authLang [data-lang]').forEach(b => b.addEventListener('click', () => switchLang(b.dataset.lang)));
+  document.querySelectorAll('#optLang [data-lang]').forEach(b => b.addEventListener('click', () => switchLang(b.dataset.lang)));
+  $('#langBtn').addEventListener('click', () => switchLang(S.lang === 'id' ? 'en' : 'id'));
+
+  $('#lGo').addEventListener('click', localLogin);
+  $('#lEmail').addEventListener('keydown', e => { if(e.key === 'Enter') localLogin(); });
+  $('#sGo').addEventListener('click', finishSetup);
+  $('#sBal').addEventListener('input', () => { const v = parseNum($('#sBal').value, SU.cur); SU.bal = isFinite(v) ? v : 0; syncBalChips(); });
+  $('#sBal').addEventListener('keydown', e => { if(e.key === 'Enter') finishSetup(); });
+  $('#sBack').addEventListener('click', () => { SU.profile = null; showAuth('login'); });
+  $('#logoutBtn').addEventListener('click', logout);
+  renderSound();
+  $('#sndBtn').addEventListener('click', () => {
+    soundOn = !soundOn; try{ localStorage.setItem('novatrade_sound_v1', soundOn ? '1' : '0'); }catch(e){}
+    renderSound(); if(soundOn) sfx('open');
+  });
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  setInterval(() => { tickAll(); settle(); updateAssets(); updateSummary(); draw(); }, 500);
+  setInterval(() => {
+    settle(); updateActiveRows(); renderList(false);
+    $('#clock').textContent = fmtTime(Date.now(), true) + ' (' + t('local_time') + ')';
+  }, 250);
+  resize();
+
+  // pulihkan sesi otomatis jika akun sudah pernah masuk di browser ini
+  let sid = null; try{ sid = localStorage.getItem(SES_KEY); }catch(e){}
+  const acc = sid ? readAll()[sid] : null;
+  if(acc && acc.cur && CURRENCIES[acc.cur]) enterApp(acc, true);
+  else { setSession(null); showAuth('login'); }
+}
+init();
+})();
+</script>
+</body>
+</html>
