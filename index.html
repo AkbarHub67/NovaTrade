@@ -342,6 +342,56 @@ input{font:inherit;color:inherit}
   .opts.cur{grid-template-columns:repeat(2,1fr)}
 }
 
+
+/* ===== Perbaikan layout HP (portrait) ===== */
+.chartbox{display:flex;flex-direction:column}
+.toolbar{position:static;left:auto;right:auto;top:auto;flex:none;padding:8px 10px 2px;pointer-events:auto;flex-wrap:wrap;row-gap:6px;gap:8px}
+.cwrap{position:relative;flex:1 1 0;min-height:0}
+#chart{position:absolute;inset:0;width:100%;height:100%}
+.cpop{top:54px}
+.av{cursor:pointer}
+.umenu{position:fixed;top:62px;right:10px;z-index:90;min-width:200px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px;
+  box-shadow:0 18px 50px rgba(20,30,60,.22);display:flex;flex-direction:column;gap:2px;animation:in .15s ease}
+.umenu[hidden]{display:none}
+.umenu .uwho{padding:8px 12px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;display:flex;flex-direction:column;min-width:0}
+.umenu .uwho b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.umenu .uwho small{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.umenu button{text-align:left;padding:10px 12px;border-radius:10px;font-weight:600;font-size:14px}
+.umenu button:hover{background:var(--panel2)}
+.umenu .danger{color:var(--down)}
+@media (max-width:700px){
+  #langBtn,#logoutBtn{display:none}
+  .user{gap:0}
+}
+@media (max-width:1050px) and (orientation:portrait){
+  .dock{grid-template-columns:116px minmax(0,1fr);grid-template-areas:"bl amt" "chips chips" "br br";gap:8px;padding:8px 12px}
+  .bm{display:contents}
+  .bl{grid-area:bl;min-width:0}
+  .bm .amt{grid-area:amt;width:100%;min-width:0;grid-template-columns:40px minmax(0,1fr) 40px}
+  .bm .amt button{height:44px}
+  .bm .chips{grid-area:chips;width:100%;flex-wrap:nowrap;gap:5px}
+  .bm .chips button{flex:1 1 0;min-width:0;padding:7px 2px;font-size:11px}
+  .br{grid-area:br;display:flex;gap:10px}
+  .timewrap{width:100%}
+  .timebtn{width:100%;min-width:0;padding:7px 9px;gap:7px;height:44px}
+  .timebtn svg{width:19px;height:19px}
+  .timebtn small{font-size:10px;line-height:1.1}
+  .timebtn b{font-size:13px}
+  .dock .go{height:52px;font-size:16px}
+  .toolbar{padding:6px 8px 0}
+  .ttl b{font-size:15px}
+}
+
+
+.aglobal{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:12.5px}
+.aglobal[hidden]{display:none}
+.aglobal .row{display:flex;gap:8px}
+.aglobal input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px;background:#fff;outline:none}
+.aglobal input:focus{border-color:var(--accent)}
+.aglobal button{padding:9px 14px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;font-size:13px}
+.aglobal .ok{color:var(--up);font-weight:700}
+.aglobal .bad{color:var(--down)}
+
 /* ===== Mode HP miring / landscape (auto rotate): chart lebar, Buy/Sell di kanan ===== */
 @media (orientation:landscape) and (max-height:520px){
   .app{height:100vh;height:100dvh;min-height:0;grid-template-columns:150px minmax(0,1fr) 214px;grid-template-rows:46px minmax(0,1fr);
@@ -655,6 +705,12 @@ input{font:inherit;color:inherit}
       <div class="un"><b id="uName"></b><small id="uMail"></small></div>
       <button class="btn-ghost" id="langBtn" title="Language">ID</button>
       <button class="btn-ghost" id="logoutBtn" data-i18n="logout">Keluar</button>
+      <div class="umenu" id="uMenu" hidden>
+        <div class="uwho"><b id="mName"></b><small id="mMail"></small></div>
+        <button type="button" id="mLang"></button>
+        <button type="button" id="mReset"></button>
+        <button type="button" id="mOut" class="danger"></button>
+      </div>
     </div>
   </header>
 
@@ -678,8 +734,10 @@ input{font:inherit;color:inherit}
         </div>
         <div class="seg" id="tfSeg"></div>
       </div>
-      <canvas id="chart"></canvas>
-      <button type="button" class="livebtn" id="liveBtn" hidden>Live ▶</button>
+      <div class="cwrap">
+        <canvas id="chart"></canvas>
+        <button type="button" class="livebtn" id="liveBtn" hidden>Live ▶</button>
+      </div>
       <div class="cpop" id="chartPop">
         <label data-i18n="chart_type">Tipe chart</label><div class="chips" id="ctChips"></div>
         <label data-i18n="chart_color">Warna</label><div class="chips" id="csChips"></div>
@@ -712,7 +770,7 @@ input{font:inherit;color:inherit}
       <div class="rscope" id="rScope"></div>
       <div class="rbody" id="rBody"></div>
       <div class="rme" id="rMe"></div>
-      <div class="rnote" data-i18n="lb_note">Peringkat dibandingkan dengan trader virtual dan akun lain di perangkat ini.</div>
+      <div class="rnote" id="rNote"></div>
     </div>
   </section>
 
@@ -720,6 +778,8 @@ input{font:inherit;color:inherit}
     <div class="acard">
       <div class="ahead"><b>🛠 <span data-i18n="adm_title">Admin Panel</span></b><span class="abadge">OWNER</span></div>
       <div class="asub" id="aWho"></div>
+      <div class="afield"><label data-i18n="adm_scope">Mode</label><div class="chips" id="aScope"></div></div>
+      <div class="aglobal" id="aGlobal" hidden></div>
       <div class="afield"><label data-i18n="adm_asset">Aset</label><select id="aAsset"></select></div>
       <div class="aprice" id="aPrice"></div>
       <div class="afield"><label data-i18n="adm_mag">Besar pergerakan</label><div class="chips" id="aMag"></div></div>
@@ -837,6 +897,10 @@ const $ = s => document.querySelector(s);
 // Tambahkan origin tempat halaman ini dibuka (mis. https://domainmu.com atau http://localhost:8000) ke "Authorized JavaScript origins".
 // Kosong = login Google asli belum aktif, halaman memakai MODE UJI LOKAL (email tanpa password).
 const GOOGLE_CLIENT_ID = '';
+// ===== MODE ONLINE (opsional) =====
+// Isi dua nilai ini dari Firebase (Realtime Database + Authentication). Panduan lengkap: file firebase-rules.json / pesan Claude.
+// Kosong = aplikasi tetap jalan seperti biasa (leaderboard lokal, admin hanya "Client").
+const CLOUD = {dbUrl:'', apiKey:''};
 
 const ACC_KEY = 'novatrade_accounts_v1', SES_KEY = 'novatrade_session_v1', LANG_KEY = 'novatrade_lang_v1';
 const MIN_DUR = 5, MAX_DUR = 3600;
@@ -943,7 +1007,7 @@ const ASSETS = [
 const I18N = {
   id:{
     assets:'Aset', reset:'Reset saldo', balance:'Saldo akun', logout:'Keluar',
-    tab_active:'Trade Aktif ({n})', tab_history:'Riwayat', hist_btn:'Trade', nav_stocks:'Saham', nav_ranks:'Leaderboard', nav_admin:'Admin', adm_title:'Admin Panel', adm_asset:'Aset', adm_all:'Semua aset', adm_mag:'Besar pergerakan', adm_perm:'Permanen (harga bertahan di level baru)', adm_up:'NAIK TINGGI', adm_down:'TURUN TINGGI', adm_norm:'Normalkan harga', adm_note:'Setelah naik/turun, harga tidak kembali: lanjut bergerak normal dari level barunya. Posisi trader yang terbuka ikut terpengaruh.', adm_cur:'Harga sekarang', lb_country_tab:'Negara', lb_global:'Global', lb_members:'trader', lb_top:'Top', lb_mycountry:'Negara kamu', lb_in:'di', lb_title:'Top Leaderboard', lb_profit:'Profit', lb_wr:'Win rate', lb_you:'Kamu', lb_need:'Butuh min. 5 trade', lb_trades:'trade', lb_rank:'Peringkat', lb_note:'Peringkat dibandingkan dengan trader virtual dan akun lain di perangkat ini.', nav_home:'Beranda', nav_trades:'Trade', search_ph:'Cari saham / aset…', hist_title:'Trade Aktif & Riwayat', hist_a_n:'Posisi aktif', hist_a_amt:'Modal', hist_a_pl:'Untung/rugi berjalan', hist_all:'Semua', hist_win:'Menang', hist_lose:'Kalah', hist_n:'Total trade', hist_close:'Tutup', res_w:'MENANG', res_l:'KALAH', res_t:'SERI', winrate:'Win rate', total_pl:'Total P/L',
+    tab_active:'Trade Aktif ({n})', tab_history:'Riwayat', hist_btn:'Trade', nav_stocks:'Saham', nav_ranks:'Leaderboard', nav_admin:'Admin', adm_title:'Admin Panel', adm_asset:'Aset', adm_all:'Semua aset', adm_mag:'Besar pergerakan', adm_perm:'Permanen (harga bertahan di level baru)', adm_up:'NAIK TINGGI', adm_down:'TURUN TINGGI', adm_norm:'Normalkan harga', adm_note:'Setelah naik/turun, harga tidak kembali: lanjut bergerak normal dari level barunya. Posisi trader yang terbuka ikut terpengaruh.', adm_cur:'Harga sekarang', lb_online:'Online', lb_players:'pemain', lb_connecting:'Menghubungkan…', lb_notify:'Peringkat pemain sungguhan', adm_scope:'Mode', adm_client:'Client (hanya saya)', adm_global:'Global (semua pengguna)', adm_login:'Masuk admin', adm_pw:'Password admin Firebase', adm_ok:'Admin online terhubung', adm_nocloud:'Mode online belum diatur. Isi CLOUD.dbUrl dan CLOUD.apiKey di file, lalu muat ulang.', lb_country_tab:'Negara', lb_global:'Global', lb_members:'trader', lb_top:'Top', lb_mycountry:'Negara kamu', lb_in:'di', lb_title:'Top Leaderboard', lb_profit:'Profit', lb_wr:'Win rate', lb_you:'Kamu', lb_need:'Butuh min. 5 trade', lb_trades:'trade', lb_rank:'Peringkat', lb_note:'Peringkat dibandingkan dengan trader virtual dan akun lain di perangkat ini.', nav_home:'Beranda', nav_trades:'Trade', search_ph:'Cari saham / aset…', hist_title:'Trade Aktif & Riwayat', hist_a_n:'Posisi aktif', hist_a_amt:'Modal', hist_a_pl:'Untung/rugi berjalan', hist_all:'Semua', hist_win:'Menang', hist_lose:'Kalah', hist_n:'Total trade', hist_close:'Tutup', res_w:'MENANG', res_l:'KALAH', res_t:'SERI', winrate:'Win rate', total_pl:'Total P/L',
     empty_active:'Belum ada trade aktif.\nPilih NAIK atau TURUN untuk mulai.', empty_history:'Riwayat masih kosong.',
     chart_btn:'▥ Chart', chart_type:'Tipe chart', chart_color:'Warna', ct_candle:'Candlestick', ct_hollow:'Candle kosong', ct_ohlc:'Bar OHLC', ct_line:'Garis', ct_area:'Area', ct_heikin:'Heikin Ashi', cs_green:'Hijau-Merah', cs_blue:'Biru-Oranye', cs_mono:'Monokrom', entry_at:'Entry', exp_at:'Selesai',
     time_label:'Waktu entry', time_note:'Custom: 5 detik sampai 60 menit', unit_min:'mnt', unit_sec:'dtk', apply:'Pasang',
@@ -972,7 +1036,7 @@ const I18N = {
   },
   en:{
     assets:'Assets', reset:'Reset balance', balance:'Account balance', logout:'Sign out',
-    tab_active:'Active trades ({n})', tab_history:'History', hist_btn:'Trades', nav_stocks:'Stocks', nav_ranks:'Leaderboard', nav_admin:'Admin', adm_title:'Admin Panel', adm_asset:'Asset', adm_all:'All assets', adm_mag:'Move size', adm_perm:'Permanent (price stays at the new level)', adm_up:'PUMP HIGH', adm_down:'CRASH HIGH', adm_norm:'Restore price', adm_note:'After the move the price does not return: it keeps moving normally from the new level. Open positions are affected.', adm_cur:'Current price', lb_country_tab:'Countries', lb_global:'Global', lb_members:'traders', lb_top:'Top', lb_mycountry:'Your country', lb_in:'in', lb_title:'Top Leaderboard', lb_profit:'Profit', lb_wr:'Win rate', lb_you:'You', lb_need:'Needs 5+ trades', lb_trades:'trades', lb_rank:'Rank', lb_note:'Ranking compares you with virtual traders and other accounts on this device.', nav_home:'Home', nav_trades:'Trades', search_ph:'Search assets…', hist_title:'Active Trades & History', hist_a_n:'Open positions', hist_a_amt:'Stake', hist_a_pl:'Floating P/L', hist_all:'All', hist_win:'Won', hist_lose:'Lost', hist_n:'Total trades', hist_close:'Close', res_w:'WIN', res_l:'LOSS', res_t:'TIE', winrate:'Win rate', total_pl:'Total P/L',
+    tab_active:'Active trades ({n})', tab_history:'History', hist_btn:'Trades', nav_stocks:'Stocks', nav_ranks:'Leaderboard', nav_admin:'Admin', adm_title:'Admin Panel', adm_asset:'Asset', adm_all:'All assets', adm_mag:'Move size', adm_perm:'Permanent (price stays at the new level)', adm_up:'PUMP HIGH', adm_down:'CRASH HIGH', adm_norm:'Restore price', adm_note:'After the move the price does not return: it keeps moving normally from the new level. Open positions are affected.', adm_cur:'Current price', lb_online:'Online', lb_players:'players', lb_connecting:'Connecting…', lb_notify:'Real player ranking', adm_scope:'Mode', adm_client:'Client (only me)', adm_global:'Global (all users)', adm_login:'Admin sign in', adm_pw:'Firebase admin password', adm_ok:'Online admin connected', adm_nocloud:'Online mode is not set up. Fill CLOUD.dbUrl and CLOUD.apiKey in the file, then reload.', lb_country_tab:'Countries', lb_global:'Global', lb_members:'traders', lb_top:'Top', lb_mycountry:'Your country', lb_in:'in', lb_title:'Top Leaderboard', lb_profit:'Profit', lb_wr:'Win rate', lb_you:'You', lb_need:'Needs 5+ trades', lb_trades:'trades', lb_rank:'Rank', lb_note:'Ranking compares you with virtual traders and other accounts on this device.', nav_home:'Home', nav_trades:'Trades', search_ph:'Search assets…', hist_title:'Active Trades & History', hist_a_n:'Open positions', hist_a_amt:'Stake', hist_a_pl:'Floating P/L', hist_all:'All', hist_win:'Won', hist_lose:'Lost', hist_n:'Total trades', hist_close:'Close', res_w:'WIN', res_l:'LOSS', res_t:'TIE', winrate:'Win rate', total_pl:'Total P/L',
     empty_active:'No active trades.\nPick BUY or SELL to start.', empty_history:'History is empty.',
     chart_btn:'▥ Chart', chart_type:'Chart type', chart_color:'Colors', ct_candle:'Candlestick', ct_hollow:'Hollow candles', ct_ohlc:'OHLC bars', ct_line:'Line', ct_area:'Area', ct_heikin:'Heikin Ashi', cs_green:'Green-Red', cs_blue:'Blue-Orange', cs_mono:'Monochrome', entry_at:'Entry', exp_at:'Ends',
     time_label:'Entry time', time_note:'Custom: 5 seconds to 60 minutes', unit_min:'min', unit_sec:'sec', apply:'Apply',
@@ -1170,7 +1234,7 @@ function draw(){
   const a = S.asset, dec = a.dec;
   const nowMs = performance.now(), dt = Math.min(100, nowMs - (VIEW.last || nowMs)); VIEW.last = nowMs;
   ctx.clearRect(0,0,CW,CH);
-  const L = 10, R = 78, T = 52, B = 28, pw = CW-L-R, ph = CH-T-B;
+  const L = 10, R = 78, T = 14, B = 28, pw = CW-L-R, ph = CH-T-B;
   if(pw < 50 || ph < 50) return;
   // geser chart: x = berapa candle ke masa lalu, manual = skala harga digeser tangan
   const msTf = S.tf*1000, latestT = Math.floor(a.t[a.t.length-1]/msTf)*msTf;
@@ -1632,6 +1696,7 @@ function closeTrade(tr, now){
   toast(res==='menang'?'win':res==='kalah'?'lose':'', res==='menang'?t('toast_win'):res==='kalah'?t('toast_lose'):t('toast_tie'),
     `${a.name} · ${profit>=0?'+':''}${fmtMoney(profit)}`);
   save(); renderBalance(); renderList(true); renderStats(); draw();
+  if(cloud.on) cloudPublish(true);
 }
 function settle(){
   if(!S.user) return;
@@ -1757,6 +1822,103 @@ function renderHistModal(force){
   }
 }
 
+
+/* ================= ONLINE (Firebase Realtime Database via REST) ================= */
+const cloud = {on:!!(CLOUD.dbUrl && CLOUD.apiKey), base:String(CLOUD.dbUrl || '').replace(/\/+$/,''),
+  tok:null, exp:0, uid:null, admTok:null, admExp:0, admRt:null, lb:null, lbAt:0, pubAt:0, status:'', lastEv:undefined};
+const CRT_KEY = 'novatrade_fb_rt_v1';
+async function fbPost(url, body, form){
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json'}, body: form ? body : JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error((j.error && (j.error.message || j.error)) || ('HTTP ' + r.status));
+  return j;
+}
+async function cloudToken(){
+  if(!cloud.on) throw new Error('offline');
+  if(cloud.tok && Date.now() < cloud.exp - 60000) return cloud.tok;
+  let rt = null; try{ rt = localStorage.getItem(CRT_KEY); }catch(e){}
+  if(rt){
+    try{
+      const j = await fbPost('https://securetoken.googleapis.com/v1/token?key=' + CLOUD.apiKey, 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(rt), true);
+      cloud.tok = j.id_token; cloud.uid = j.user_id; cloud.exp = Date.now() + (+j.expires_in)*1000;
+      try{ localStorage.setItem(CRT_KEY, j.refresh_token); }catch(e){}
+      return cloud.tok;
+    }catch(e){ try{ localStorage.removeItem(CRT_KEY); }catch(_){} }
+  }
+  const j = await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + CLOUD.apiKey, {returnSecureToken:true});
+  cloud.tok = j.idToken; cloud.uid = j.localId; cloud.exp = Date.now() + (+j.expiresIn)*1000;
+  try{ localStorage.setItem(CRT_KEY, j.refreshToken); }catch(e){}
+  return cloud.tok;
+}
+async function dbReq(method, path, o){
+  o = o || {};
+  const qs = [];
+  if(o.tok) qs.push('auth=' + encodeURIComponent(o.tok));
+  if(o.q) qs.push(o.q);
+  const r = await fetch(cloud.base + path + '.json' + (qs.length ? '?' + qs.join('&') : ''),
+    {method, headers:{'Content-Type':'application/json'}, body:o.body !== undefined ? JSON.stringify(o.body) : undefined});
+  const j = await r.json().catch(() => null);
+  if(!r.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
+  return j;
+}
+const myKey = () => (cloud.uid && S.user) ? cloud.uid + '_' + hashStr(S.user.id).toString(36) : null;
+async function cloudPublish(force){
+  if(!cloud.on || !S.user) return;
+  const now = Date.now(); if(!force && now - cloud.pubAt < 8000) return; cloud.pubAt = now;
+  try{
+    const tok = await cloudToken(), key = myKey();
+    const h = S.history, w = h.filter(x => x.profit > 0).length;
+    const body = {n:String(S.user.name || 'Player').slice(0,24), cc:myCountry(),
+      p:Math.round((liveEquity() - S.startBal) * (FX_USD[S.cur] || 1) * 100)/100,
+      w:h.length ? Math.round(w/h.length*1000)/10 : 0, t:h.length, ts:{'.sv':'timestamp'}};
+    const pic = S.user.picture; if(pic && /^https:\/\//i.test(pic) && pic.length <= 300) body.pic = pic;
+    await dbReq('PUT', '/lb/' + key, {body, tok}); cloud.status = 'ok';
+  }catch(e){ cloud.status = 'err:' + e.message; }
+}
+async function cloudFetchLb(force){
+  if(!cloud.on) return;
+  const now = Date.now(); if(!force && now - cloud.lbAt < 6000) return; cloud.lbAt = now;
+  try{
+    const tok = await cloudToken();
+    let j; try{ j = await dbReq('GET', '/lb', {tok, q:'orderBy=' + encodeURIComponent('"p"') + '&limitToLast=200'}); }
+    catch(e){ j = await dbReq('GET', '/lb', {tok}); }
+    const arr = [];
+    for(const k in (j || {})){
+      const v = j[k]; if(!v || typeof v.p !== 'number') continue;
+      arr.push({id:'c:' + k, key:k, name:String(v.n || 'Player'), cc:COUNTRIES[v.cc] ? v.cc : 'ID', picture:v.pic, profit:v.p, wr:+v.w || 0, trades:+v.t || 0});
+    }
+    cloud.lb = arr; cloud.status = 'ok';
+  }catch(e){ cloud.status = 'err:' + e.message; }
+}
+// event admin global: semua klien yang terbuka ikut menerima lonjakan harga
+async function cloudPollEvents(){
+  if(!cloud.on || !S.user) return;
+  try{
+    const ev = await dbReq('GET', '/events/latest');
+    if(!ev || !ev.id){ if(cloud.lastEv === undefined) cloud.lastEv = null; return; }
+    if(cloud.lastEv === undefined){ cloud.lastEv = ev.id; return; }   // event lama saat baru buka tidak diputar ulang
+    if(ev.id === cloud.lastEv) return;
+    cloud.lastEv = ev.id;
+    const f = +ev.f, a = String(ev.a || '*');
+    if(ev.k === 'norm'){ normLocal(a); toast('', '⚡ Market', t('adm_norm')); }
+    else if(f > 0.04 && f < 5){ pushLocal(a, f); toast(f > 1 ? 'win' : 'lose', '⚡ Market', (f > 1 ? '🚀 +' : '💥 −') + Math.round(Math.abs(f - 1)*100) + '%'); }
+  }catch(e){}
+}
+setInterval(cloudPollEvents, 2500);
+setInterval(() => { if(S.user && cloud.on) cloudPublish(); }, 15000);
+async function adminLogin(pw){
+  const j = await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + CLOUD.apiKey, {email:ADMIN_EMAIL, password:pw, returnSecureToken:true});
+  cloud.admTok = j.idToken; cloud.admExp = Date.now() + (+j.expiresIn)*1000; cloud.admRt = j.refreshToken;
+}
+async function adminToken(){
+  if(cloud.admTok && Date.now() < cloud.admExp - 60000) return cloud.admTok;
+  if(cloud.admRt){
+    const j = await fbPost('https://securetoken.googleapis.com/v1/token?key=' + CLOUD.apiKey, 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(cloud.admRt), true);
+    cloud.admTok = j.id_token; cloud.admRt = j.refresh_token; cloud.admExp = Date.now() + (+j.expires_in)*1000; return cloud.admTok;
+  }
+  throw new Error('login');
+}
+
 /* ================= LEADERBOARD ================= */
 const COUNTRIES = {
   ID:{f:'🇮🇩',id:'Indonesia',en:'Indonesia'}, MY:{f:'🇲🇾',id:'Malaysia',en:'Malaysia'}, SG:{f:'🇸🇬',id:'Singapura',en:'Singapore'},
@@ -1796,14 +1958,20 @@ function lbBots(){
   return list;
 }
 function lbEntries(){
-  const list = lbBots().slice();
-  const all = readAll();
-  for(const id in all){
-    if(S.user && id === S.user.id) continue;
-    const a = all[id]; if(!a || !CURRENCIES[a.cur] || typeof a.balance !== 'number') continue;
-    let stakes = 0; (a.active || []).forEach(x => stakes += x.amount || 0);
-    const h = a.history || [], w = h.filter(x => x.profit > 0).length;
-    list.push({id, name:a.name || 'User', cc:ccOf(id, a.cur), picture:a.picture, profit:(a.balance + stakes - (a.startBal || 0)) * (FX_USD[a.cur] || 1), wr:h.length ? w/h.length*100 : 0, trades:h.length});
+  let list;
+  if(cloud.on){
+    const my = myKey();
+    list = (cloud.lb || []).filter(e => e.key !== my);
+  }else{
+    list = lbBots().slice();
+    const all = readAll();
+    for(const id in all){
+      if(S.user && id === S.user.id) continue;
+      const a = all[id]; if(!a || !CURRENCIES[a.cur] || typeof a.balance !== 'number') continue;
+      let stakes = 0; (a.active || []).forEach(x => stakes += x.amount || 0);
+      const h = a.history || [], w = h.filter(x => x.profit > 0).length;
+      list.push({id, name:a.name || 'User', cc:ccOf(id, a.cur), picture:a.picture, profit:(a.balance + stakes - (a.startBal || 0)) * (FX_USD[a.cur] || 1), wr:h.length ? w/h.length*100 : 0, trades:h.length});
+    }
   }
   if(S.user){
     const h = S.history, w = h.filter(x => x.profit > 0).length;
@@ -1875,6 +2043,11 @@ function renderRanks(force){
     }
   }
   tb.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === lbTab));
+  if(cloud.on){ cloudFetchLb(); cloudPublish(); }
+  const nt = $('#rNote');
+  if(!cloud.on) nt.textContent = t('lb_note');
+  else if(String(cloud.status).startsWith('err')) nt.textContent = '⚠ ' + cloud.status.slice(4);
+  else nt.textContent = cloud.lb ? '🌐 ' + t('lb_online') + ' · ' + (cloud.lb.length + 1) + ' ' + t('lb_players') : t('lb_connecting');
   const mc = myCountry();
   const all = lbEntries();
   // ---- filter negara (chips) ----
@@ -1965,23 +2138,76 @@ function renderAdmin(){
     }
   }
   $('#aMag').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.m === aMag));
+  renderAdminScope();
   $('#aWho').textContent = S.user.email;
   const tg = adminTargets(), pr = $('#aPrice');
   if(tg.length === 1){ const a = tg[0]; pr.innerHTML = '<span>' + t('adm_cur') + '</span><b></b>'; pr.querySelector('b').textContent = a.price.toFixed(a.dec); }
   else pr.innerHTML = '<span>' + t('adm_cur') + '</span><b>' + ASSETS.length + ' ' + t('assets').toLowerCase() + '</b>';
 }
-function adminPush(dir){
-  if(!isAdmin()) return;
-  const pct = aMag / 100, factor = dir > 0 ? 1 + pct : Math.max(0.05, 1 - pct);
-  const tg = adminTargets();
-  for(const a of tg){ a.push = {factor, n:8, left:8}; a.norm = null; a.drift = 0; a.base = Math.max(a.base * factor, a.vol * 10); } // base ikut pindah: harga tidak balik lagi
-  sfx(dir > 0 ? 'win' : 'lose');
-  toast(dir > 0 ? 'win' : 'lose', 'Admin · ' + (dir > 0 ? '🚀 +' : '💥 −') + aMag + '%', tg.length === 1 ? tg[0].name : t('adm_all'));
+function pushLocal(assetId, factor){
+  const tg = assetId === '*' ? ASSETS : ASSETS.filter(a => a.id === assetId);
+  for(const a of tg){ a.push = {factor, n:8, left:8}; a.norm = null; a.drift = 0; a.base = Math.max(a.base * factor, a.vol * 10); }
+  return tg;
 }
-function adminNormalize(){
+function normLocal(assetId){
+  const tg = assetId === '*' ? ASSETS : ASSETS.filter(a => a.id === assetId);
+  for(const a of tg){ a.base = a.base0; a.push = null; a.norm = {wait:0, left:8}; }
+  return tg;
+}
+let aScopeMode = 'client';
+async function adminSend(kind, factor){
+  const assetId = $('#aAsset').value;
+  if(aScopeMode === 'global'){
+    if(!cloud.on){ toast('lose', 'Admin', t('adm_nocloud')); return false; }
+    try{
+      const tok = await adminToken();
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+      await dbReq('PUT', '/events/latest', {tok, body:{id, a:assetId, f:factor, k:kind, ts:{'.sv':'timestamp'}}});
+      cloud.lastEv = id;   // jangan diputar dua kali di perangkat sendiri
+    }catch(e){ toast('lose', 'Admin · Global', String(e.message || e)); return false; }
+  }
+  return true;
+}
+async function adminPush(dir){
   if(!isAdmin()) return;
-  for(const a of adminTargets()){ a.base = a.base0; a.push = null; a.norm = {wait:0, left:8}; }
-  toast('', 'Admin', t('adm_norm'));
+  const pct = aMag / 100, factor = dir > 0 ? 1 + pct : Math.max(0.05, 1 - pct), assetId = $('#aAsset').value;
+  if(!(await adminSend('push', factor))) return;
+  const tg = pushLocal(assetId, factor);
+  sfx(dir > 0 ? 'win' : 'lose');
+  toast(dir > 0 ? 'win' : 'lose', (aScopeMode === 'global' ? '🌐 ' : '') + 'Admin · ' + (dir > 0 ? '🚀 +' : '💥 −') + aMag + '%', tg.length === 1 ? tg[0].name : t('adm_all'));
+}
+async function adminNormalize(){
+  if(!isAdmin()) return;
+  if(!(await adminSend('norm', 1))) return;
+  normLocal($('#aAsset').value);
+  toast('', (aScopeMode === 'global' ? '🌐 ' : '') + 'Admin', t('adm_norm'));
+}
+function renderAdminScope(){
+  const sc = $('#aScope');
+  if(!sc.dataset.lang || sc.dataset.lang !== S.lang){
+    sc.dataset.lang = S.lang; sc.innerHTML = '';
+    for(const [id,key] of [['client','adm_client'],['global','adm_global']]){
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.textContent = t(key);
+      b.addEventListener('click', () => { aScopeMode = id; renderAdmin(); });
+      sc.appendChild(b);
+    }
+  }
+  sc.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === aScopeMode));
+  const g = $('#aGlobal'); g.hidden = aScopeMode !== 'global';
+  if(g.hidden) return;
+  const loggedIn = !!(cloud.admTok && Date.now() < cloud.admExp) || !!cloud.admRt;
+  const sig = [cloud.on, loggedIn, S.lang].join('|');
+  if(g.dataset.sig === sig) return;
+  g.dataset.sig = sig; g.innerHTML = '';
+  if(!cloud.on){ const d = document.createElement('div'); d.className = 'bad'; d.textContent = t('adm_nocloud'); g.appendChild(d); return; }
+  if(loggedIn){ const d = document.createElement('div'); d.className = 'ok'; d.textContent = '✅ ' + t('adm_ok'); g.appendChild(d); return; }
+  const row = document.createElement('div'); row.className = 'row';
+  const inp = document.createElement('input'); inp.type = 'password'; inp.placeholder = t('adm_pw'); inp.autocomplete = 'current-password';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = t('adm_login');
+  const msg = document.createElement('div'); msg.className = 'bad';
+  const go = async () => { msg.textContent = ''; try{ await adminLogin(inp.value); g.dataset.sig = ''; renderAdmin(); }catch(e){ msg.textContent = String(e.message || e); } };
+  btn.addEventListener('click', go); inp.addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
+  row.append(inp, btn); g.append(row, msg);
 }
 setInterval(renderAdmin, 500);
 
@@ -2282,6 +2508,17 @@ function init(){
   $('#sBack').addEventListener('click', () => { SU.profile = null; showAuth('login'); });
   $('#logoutBtn').addEventListener('click', logout);
   document.querySelectorAll('.nav [data-go]').forEach(b => b.addEventListener('click', () => goPage(b.dataset.go)));
+  const um = $('#uMenu');
+  const fillMenu = () => {
+    $('#mName').textContent = S.user ? S.user.name : ''; $('#mMail').textContent = S.user ? (S.user.email || '') : '';
+    $('#mLang').textContent = '🌐 ' + (S.lang === 'id' ? 'English' : 'Bahasa Indonesia');
+    $('#mReset').textContent = '↺ ' + t('reset'); $('#mOut').textContent = '⎋ ' + t('logout');
+  };
+  $('#uAv').addEventListener('click', e => { e.stopPropagation(); fillMenu(); um.hidden = !um.hidden; });
+  $('#mLang').addEventListener('click', () => { um.hidden = true; $('#langBtn').click(); });
+  $('#mReset').addEventListener('click', () => { um.hidden = true; $('#resetBtn').click(); });
+  $('#mOut').addEventListener('click', () => { um.hidden = true; $('#logoutBtn').click(); });
+  document.addEventListener('click', e => { if(!um.hidden && !um.contains(e.target)) um.hidden = true; });
   $('#aUp').addEventListener('click', () => adminPush(1));
   $('#aDown').addEventListener('click', () => adminPush(-1));
   $('#aNorm').addEventListener('click', adminNormalize);

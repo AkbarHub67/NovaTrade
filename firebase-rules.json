@@ -1,0 +1,18 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "lb": {
+      ".read": true,
+      ".indexOn": ["p"],
+      "$key": {
+        ".write": "auth != null && $key.beginsWith(auth.uid)",
+        ".validate": "newData.hasChildren(['n','p','t']) && newData.child('n').isString() && newData.child('n').val().length <= 24 && newData.child('p').isNumber() && newData.child('t').isNumber()"
+      }
+    },
+    "events": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email == 'ownernova@gmail.com'"
+    }
+  }
+}
